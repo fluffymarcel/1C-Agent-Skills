@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C BSL Development"
-  short_description: "Implement and review BSL code"
-  default_prompt: "Use the 1c-bsl-development skill for this 1C engineering task."
+  display_name: "Разработка BSL"
+  short_description: "Модули, процедуры, типы и контекст выполнения"
+  default_prompt: "Разработай или исправь код BSL."

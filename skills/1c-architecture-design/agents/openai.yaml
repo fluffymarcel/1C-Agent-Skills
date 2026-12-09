@@ -1,0 +1,4 @@
+interface:
+  display_name: "Архитектура 1С"
+  short_description: "Подсистемы, границы и зависимости"
+  default_prompt: "Спроектируй архитектуру решения 1С."

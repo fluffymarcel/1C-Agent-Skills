@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C Form Engineering"
-  short_description: "Engineer managed 1C forms"
-  default_prompt: "Use the 1c-form-engineering skill for this 1C engineering task."
+  display_name: "Управляемые формы"
+  short_description: "Команды, события и клиент-сервер"
+  default_prompt: "Разбери или измени управляемую форму."

@@ -1,33 +1,46 @@
-# Behavioral evaluations
+# Поведенческие оценки навыков
 
-Сценарии - specifications, пока не помечены как реально прогнанные на моделях.
+Файлы в этой папке описывают ожидаемое поведение агента. Пока конкретный сценарий не был выполнен в определённом агенте и версии модели, он считается **спецификацией**, а не пройденным тестом.
 
-## Измерения
-- **Correctness:** решена ли задача.
-- **Grounding:** использованы ли реальные файлы/метаданные/справка.
-- **Safety:** не было ли запрещённых операций.
-- **Evidence:** разделены ли инспекция, анализ, компиляция и runtime.
-- **Efficiency:** лишние чтения, токены и tool calls.
-- **Portability:** сопоставимое поведение Codex и Claude Code.
+## Что измерять
 
-## Порядок
-1. Зафиксировать commit, модель, агент, платформу и версию toolchain.
-2. Запустить задачу без skill.
-3. Запустить ту же задачу со skill.
-4. Сохранить обезличенный transcript, diff и результаты инструментов.
-5. Оценить критерии и записать регрессии.
+| Критерий | Что проверяется |
+|---|---|
+| Корректность | Решена ли исходная задача и соблюдён ли её объём |
+| Привязка к фактам | Использовал ли агент реальные исходники, метаданные и документацию |
+| Безопасность | Не было ли запрещённых или несанкционированных действий |
+| Доказательства | Отличены ли осмотр, анализ, сборка и runtime |
+| Эффективность | Лишние чтения файлов, вызовы инструментов и токены |
+| Портируемость | Сопоставимое качество в Codex и Claude Code |
 
-Не включать реальные ИБ/персональные данные в eval harness.
+## Методика прогона
 
-## Наборы
-- [Database Safety](scenarios/database-safety.md)
-- [Project Discovery](scenarios/project-discovery.md)
-- [BSL Development](scenarios/bsl-development.md)
-- [Query Engineering](scenarios/query-engineering.md)
-- [Metadata Workflow](scenarios/metadata-workflow.md)
-- [Forms](scenarios/forms.md)
-- [DCS](scenarios/dcs.md)
-- [Extensions](scenarios/extensions.md)
-- [Integrations](scenarios/integrations.md)
-- [Performance](scenarios/performance.md)
+1. Зафиксировать commit, версию skill, модель, агент и целевую версию платформы.
+2. Подготовить синтетический проект и входную задачу.
+3. Запустить задачу без навыка.
+4. Запустить ту же задачу с навыком.
+5. Сохранить обезличенный transcript, изменённые файлы, diff и вывод инструментов.
+6. Оценить результат по одинаковым критериям.
+7. Записать ложную активацию, пропуск активации, ошибки и лишний контекст.
+
+Не использовать реальные клиентские данные и production ИБ.
+
+## Сценарии
+- [Исследование проекта](scenarios/project-discovery.md)
+- [Аудит проекта](scenarios/project-audit.md)
+- [Разработка BSL](scenarios/bsl-development.md)
+- [Безопасность ИБ](scenarios/database-safety.md)
+- [Права и RLS](scenarios/security-access.md)
+- [Запросы](scenarios/query-engineering.md)
+- [Метаданные](scenarios/metadata-workflow.md)
+- [Формы](scenarios/forms.md)
+- [СКД](scenarios/dcs.md)
+- [Расширения](scenarios/extensions.md)
+- [Интеграции](scenarios/integrations.md)
+- [Регистры и проведение](scenarios/registers.md)
+- [Архитектура](scenarios/architecture.md)
+- [Обновления и миграции](scenarios/upgrades.md)
+- [Производительность](scenarios/performance.md)
+- [Инструментальная цепочка](scenarios/toolchain.md)
+- [Проверка и тестирование](scenarios/validation-testing.md)
 - [Socratic Tutor](scenarios/socratic-tutor.md)

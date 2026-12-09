@@ -1,3 +1,3 @@
-# Performance evals
+# Проверки навыка производительности
 
-See repository-level [performance scenarios](../../../evals/scenarios/performance.md).
+Сценарии: [performance evals](../../../evals/scenarios/performance.md). Не выполнять нагрузочные операции против production.

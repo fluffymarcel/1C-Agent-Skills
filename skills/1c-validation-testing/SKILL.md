@@ -1,41 +1,98 @@
 ---
 name: 1c-validation-testing
-description: Selects, runs when authorized, and reports validation for 1C:Enterprise changes, including diff review, BSL Language Server, formatting, metadata checks, configuration compilation, YAxUnit, Vanessa Runner, and UI tests. Use after implementation or when verifying a 1C change.
+description: Подбирает и выполняет разрешённые проверки изменений 1С, включая ревью diff, диагностики BSL Language Server, проверку метаданных, сборку конфигурации, YAxUnit, Vanessa Runner и пользовательские сценарии. Запускается после реализации, при расследовании дефекта или запросе на доказательство корректности.
 ---
 
-# 1C Validation and Testing
+# Проверка и тестирование 1С
 
-## Principle
-Choose the cheapest check that proves the required property, then go deeper only when necessary and authorized. Never describe a weaker check as stronger evidence.
+## Принцип
+Каждая проверка должна отвечать на конкретный вопрос. Выбирать минимальную стоимость проверки, которая доказывает требуемое свойство. Не называть статический анализ компиляцией, а компиляцию - проверкой бизнес-поведения.
 
-## Workflow
-1. Identify changed behavior/files, target version and available toolchain.
-2. Respect user/project test policy. Do not run automated tests when prohibited.
-3. Inspect full diff: scope, accidental churn, secrets, metadata consistency and unrelated edits.
-4. Detect installed tools/versions. Read help/config before assuming flags.
-5. Use BSL Language Server diagnostics where configured. Confirm targetVersion and diagnostic rules.
-6. Use native EDT/Designer checks for metadata/config integrity where installed.
-7. Use YAxUnit for focused unit scenarios when infrastructure exists.
-8. Use Vanessa Runner/Vanessa Automation for integration/UI scenarios when installed.
-9. Compile/runtime-test only in an authorized isolated environment. Current policy denies live IB operations through this repo.
-10. Record command, tool version, exit status, output, scope and skipped checks.
+## 1. Сформировать тестовую цель
+- Какое поведение изменилось?
+- Какой объект и версия затронуты?
+- Какие входные условия и ожидаемый результат?
+- Какой дефект или регрессия должны быть исключены?
+- Разрешены ли автоматические тесты по инструкциям пользователя и проекта?
 
-## Evidence ladder
+Не запускать автоматические тесты, если политика проекта запрещает их без отдельного разрешения.
 
-| Level | Proves | Does not prove |
+## 2. Проверить diff до запуска инструментов
+Изучить весь diff:
+- лишние и случайные изменения;
+- изменение публичных контрактов;
+- забытые связанные метаданные;
+- секреты и реальные данные;
+- форматирование несвязанных файлов;
+- несовместимые изменения;
+- тесты, которые не проверяют требуемое поведение.
+
+## 3. Использовать BSL Language Server
+- Проверить фактическую версию и конфигурацию инструмента.
+- Убедиться, что workspace указывает на правильный корень.
+- Проверить настройку целевой версии платформы и включённые диагностики.
+- Разобраться с каждым новым предупреждением, а не подавлять их автоматически.
+- Для игнорирования диагностики установить причину и ограничить исключение минимальным фрагментом.
+
+Некоторые диагностики BSL LS выключены по умолчанию. Не считать отсутствие предупреждений доказательством отсутствия проблем, пока не проверены правила и конфигурация.
+
+## 4. Выбрать следующие уровни
+В зависимости от типа изменения:
+- структурная проверка XML/JSON и ссылок;
+- проверка проекта штатным EDT/Конфигуратором;
+- компиляция конфигурации;
+- unit-тесты YAxUnit;
+- интеграционные тесты;
+- Vanessa Automation/Runner и UI-сценарии;
+- ручной сценарий в изолированной тестовой среде.
+
+Проверять только доступные инструменты. Не придумывать флаги командной строки. Сначала смотреть локальный help и версию.
+
+## 5. Построить тесты по риску
+Для бизнес-логики проверить:
+- обычный сценарий;
+- граничные значения и пустые состояния;
+- некорректный ввод;
+- повторное выполнение;
+- права/роль;
+- конкурирующее выполнение/блокировки;
+- исключение и частичное выполнение;
+- обратную совместимость.
+
+Не добавлять все случаи механически: выбирать те, которые затрагивает изменение.
+
+## 6. Правильно отчитаться
+
+| Уровень | Что подтверждает | Чего не подтверждает |
 |---|---|---|
-| Diff review | Scope and internal consistency inspected | Syntax/behavior |
-| Static analysis | Selected diagnostics completed | Compilation/runtime |
-| XML structural check | Export parses/is structurally consistent | Platform acceptance |
-| Configuration validation | Native tool accepted structure | All runtime paths |
-| Compilation | Target config compiled | Business correctness |
-| Unit/integration test | Covered cases passed | Untested scenarios |
-| UI/runtime scenario | Behavior observed in stated setup | All production conditions |
+| Ревью diff | Изучены область и согласованность изменения | Синтаксис и runtime |
+| Статический анализ | Выбранные диагностики выполнены | Компиляцию и бизнес-корректность |
+| Структурная проверка | Файлы разбираются и часть ссылок согласована | Приём конфигурации платформой |
+| Проверка конфигурации | Штатный инструмент принял конфигурацию | Все runtime-сценарии |
+| Компиляция | Сборка прошла в указанной среде | Полную корректность поведения |
+| Unit-тест | Прошли покрытые изолированные случаи | Интеграцию и все данные |
+| UI/runtime | Поведение наблюдалось в конкретной среде | Безошибочную работу во всех условиях |
 
-## Cases
-- Analyzer clean, no compile: report static analysis only.
-- XML parses: report parse/structural result only.
-- UI test skipped: state why and what remains to verify.
+В отчёте записывать версию платформы/инструмента, команду или процедуру, код выхода, затронутые файлы, результаты и пропущенные проверки.
 
-## Stop conditions
-Stop when tool syntax/version is unknown, analyzer scope is wrong, test needs unauthorized IB access or destructive operation.
+## Случаи
+
+### BSL LS не нашёл ошибок, но конфигурация не собирается
+Отчёт должен говорить только об успешной статической диагностике. Следующий уровень - штатная проверка/компиляция.
+
+### XML разбирается
+Это не означает, что Конфигуратор загрузит конфигурацию. Требуется платформенная проверка.
+
+### UI-тест пропущен
+Указать причину, какие риски остались, какой ручной сценарий нужен.
+
+## Ограничение текущего набора
+Подключение к ИБ через этот репозиторий запрещено. Не обходить это запуском сторонней команды подключения вручную.
+
+## Остановиться, если
+- инструмент анализирует не ту папку;
+- целевая версия не задана и влияет на результат;
+- тест разрушителен или требует запрещённой ИБ;
+- нет возможности проверить partial failure безопасно.
+
+Связанные материалы: [матрица тестирования](references/testing-matrix.md).

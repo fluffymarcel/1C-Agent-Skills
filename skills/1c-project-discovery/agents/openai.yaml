@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C Project Discovery"
-  short_description: "Explore 1C project structure, version and tooling"
-  default_prompt: "Use the 1c-project-discovery skill for this 1C engineering task."
+  display_name: "Исследование проекта 1С"
+  short_description: "Структура, версии, метаданные и инструменты"
+  default_prompt: "Исследуй проект 1С перед изменениями."

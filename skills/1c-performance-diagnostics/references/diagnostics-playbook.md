@@ -1,23 +1,24 @@
-# Performance diagnostics playbook
+# Плейбук диагностики производительности
 
-## Evidence
-- operation and correlation ID
-- timestamp/duration
-- platform/configuration/DBMS versions
-- client/server topology
-- anonymized technological log
-- query and parameter shape
-- query plan/DB metrics when authorized
-- concurrent workload and lock waits
+## Минимальный набор evidence
+- операция и correlation ID;
+- время начала и длительность;
+- версии платформы, конфигурации и СУБД;
+- схема клиент/сервер;
+- обезличенный фрагмент технологического журнала;
+- запрос и форма параметров;
+- план/метрики СУБД, если доступны и разрешены;
+- конкурирующая нагрузка и ожидания блокировок.
 
-## Hypothesis
-- Observation
-- Hypothesis
-- Supporting/contradicting evidence
-- Expected measurement change
-- Risks
-- Test workload
-- Rollback
+## Шаблон гипотезы
+- Наблюдение:
+- Гипотеза:
+- Подтверждающие данные:
+- Данные против гипотезы:
+- Ожидаемое изменение метрики:
+- Риски:
+- Тестовая нагрузка:
+- План отката:
 
-## Before/after
-Use same environment/snapshot/parameters; repeat measurements; compare distributions; check output equality, concurrency and lock side effects; record measurement method.
+## Сравнение до/после
+Одинаковая среда, снимок данных, параметры и сценарий. Повторять измерения, сравнивать распределения, проверять совпадение результата и влияние на конкурирующие операции. Фиксировать способ измерения.

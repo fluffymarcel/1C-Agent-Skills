@@ -1,34 +1,76 @@
 ---
 name: 1c-extension-engineering
-description: Designs, reviews, and changes 1C:Enterprise configuration extensions (CFE), including borrowed objects, extension-owned metadata, method interception, compatibility, and conflict analysis. Use when a task modifies or diagnoses an extension rather than the base configuration.
+description: Анализирует и разрабатывает расширения конфигурации 1С (CFE), заимствованные объекты, собственные метаданные расширения, изменение форм, перехват методов и совместимость. Запускается, когда задачу требуется решить без прямого изменения типовой конфигурации или при конфликте расширений.
 ---
 
-# 1C Extension Engineering
+# Разработка расширений конфигурации
 
-## Workflow
-1. Establish base configuration, extension list, platform version, compatibility mode and source representation.
-2. Identify ownership: base-owned, borrowed or extension-owned.
-3. Inspect support state and available extension mechanisms. Determine whether the requirement can be met without editing vendor configuration.
-4. Trace borrowed metadata, properties, form changes, module additions, method interception, precedence and dependencies.
-5. Confirm signatures and behavior in the exact base version. Never infer signatures from another release.
-6. Define compatibility assumptions and expected behavior with/without the extension.
-7. Make a minimal change preserving identity and ownership.
-8. Validate metadata/references; use native build/load/round-trip only in an authorized test environment.
-9. Report base/extension version, affected objects, supportability, conflicts and tests.
+## Цель
+Сохранить обновляемость основной конфигурации и реализовать требуемое поведение через поддерживаемые механизмы расширения. Не считать любое изменение типового объекта допустимым только потому, что оно технически возможно.
 
-## Cases
+## Алгоритм
 
-### Add behavior to vendor method
-Check whether the method supports interception, verify actual signature and target release, then select a supported extension mechanism. Avoid direct vendor edits unless requested and consequences are explicit.
+### 1. Установить базовую среду
+Определить:
+- название и версию основной конфигурации;
+- версию платформы и режим совместимости;
+- список подключённых расширений и их назначение;
+- проектное представление расширения;
+- состояние поддержки основной конфигурации.
 
-### Borrowed object misses a property
-Check borrowing, object type, extension ownership and compatibility. Do not recreate the object with a new identity just to preserve its visible name.
+### 2. Определить владение объектом
+Для каждого объекта выяснить, является ли он:
+- собственным объектом расширения;
+- заимствованным объектом;
+- объектом основной конфигурации, поведение которого изменяется через расширение.
 
-### Two extensions conflict
-Identify shared objects/methods, precedence and version dependence. No runtime claim without a target build and scenario.
+Проверить, где хранятся реквизиты, формы, команды и модуль, и не изменяется ли случайно основной объект.
 
-## Stop conditions
-Stop when base version is unknown, target signature cannot be confirmed, or support/data impact is unclear.
+### 3. Выбрать точку расширения
+Проверить по документации целевой версии:
+- доступен ли нужный механизм расширения;
+- допустим ли перехват метода;
+- какова фактическая сигнатура метода;
+- какие директивы и контексты поддерживаются;
+- как обрабатываются результат и исключение;
+- зависит ли решение от порядка или состава расширений.
 
-## References
-See `references/extension-patterns.md`.
+Не придумывать сигнатуры по имени похожего метода.
+
+### 4. Оценить конфликты
+Проверить другие расширения, затрагивающие тот же объект, форму, команду или метод. Зафиксировать возможные конфликты, порядок применения и поведение после обновления базовой конфигурации.
+
+### 5. Реализовать минимальное изменение
+Не менять типовой объект напрямую, если задача может быть решена поддерживаемым механизмом расширения. Сохранять идентификаторы и владение объектами. Не дублировать типовую логику без необходимости.
+
+### 6. Проверить совместимость
+Проверить:
+- базовую версию конфигурации;
+- режим совместимости;
+- сигнатуры методов;
+- ссылки на заимствованные объекты;
+- права и функциональные опции;
+- влияние других расширений;
+- ожидаемое поведение при отключении расширения.
+
+### 7. Проверить штатным инструментом
+Выполнить структурную проверку и сборку расширения доступным нативным способом. Загрузку в ИБ и runtime-тест проводить только в отдельном разрешённом тестовом контуре. Сейчас адаптер доступа к ИБ отсутствует, поэтому не выполнять загрузку самостоятельно.
+
+## Типовые случаи
+
+### Добавить поведение в метод типовой конфигурации
+Сначала проверить, доступен ли перехват и точная сигнатура в целевой версии. Определить, нужно ли вызывать исходную реализацию до/после дополнительной логики. Не копировать типовой метод целиком без оценки риска обновлений.
+
+### Заимствованный объект не содержит ожидаемый реквизит
+Проверить источник объекта, его состав и механизм заимствования. Не создавать одноимённый новый объект, не установив последствий для ссылок и совместимости.
+
+### Два расширения перехватывают один метод
+Составить карту затронутых методов/объектов и конфликтов. Не утверждать, что итоговый порядок гарантирован, если он не подтверждён документацией или тестом целевой платформы.
+
+## Формат отчёта
+Базовая конфигурация/версия, объект и его владелец, точка расширения, сигнатура/контракт, затронутые расширения, риски обновления, diff и выполненные проверки.
+
+## Остановиться, если
+Нельзя подтвердить целевую сигнатуру, объект/владение неоднозначны, расширение конфликтует с другим или изменение угрожает поддержке типовой конфигурации без согласованного плана.
+
+Подробности: [паттерны расширений](references/extension-patterns.md).

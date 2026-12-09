@@ -1,35 +1,77 @@
 ---
 name: 1c-metadata-workflow
-description: Inspects, plans, changes, and validates 1C:Enterprise metadata, including catalogs, documents, registers, modules, forms, reports, common modules, subsystems, roles, templates, and exported XML or EDT source. Use for configuration structure or metadata changes.
+description: Исследует, планирует, изменяет и проверяет метаданные 1С, включая справочники, документы, регистры, планы видов характеристик, общие модули, роли, формы, подсистемы и макеты. Запускается при изменении структуры конфигурации, XML-выгрузки или проекта EDT.
 ---
 
-# 1C Metadata Workflow
+# Работа с метаданными 1С
 
-## Workflow
-1. Identify representation: Designer export, EDT project, extension, EPF/ERF or mixed repo.
-2. Locate exact object and parent hierarchy. Inspect descriptor, child objects, modules, forms, commands, templates and dependencies.
-3. Establish ownership: base, borrowed or extension-owned. Check support state and extension mechanisms.
-4. Define behavior, not just requested file edits. Plan affected objects, UUIDs, references, rights, subsystem visibility, localization and data consequences.
-5. Choose native EDT/Designer/generation workflow. Avoid manually constructing undocumented XML.
-6. Preserve stable identifiers and descriptor relationships unless migration/recreation is part of the task.
-7. Make smallest coherent edit. Avoid unrelated serialization churn.
-8. Validate references, parent/child consistency, types, names, module/form/command links and rights implications.
-9. Run native validation/build/round-trip only in an authorized isolated environment; XML parse alone is not platform validation.
-10. Report metadata changed, identities preserved/changed, dependencies, verification and migration risks.
+## Главный принцип
+Метаданные - не набор независимых XML-файлов. Изменение одного объекта может затрагивать формы, модули, роли, подсистемы, обмены, запросы, расширения и данные. Планировать поведение и зависимости, а не только редактирование файла.
 
-## Cases
+## Алгоритм
 
-### Add a catalog attribute
-Check type, requiredness, default/empty values, forms, modules, exchange, roles and compatibility. Do not merely insert one XML node.
+### 1. Определить представление
+Установить, работает ли проект в EDT, через файловую выгрузку Конфигуратора, с расширением или внешней обработкой/отчётом. Сравнивать структуру только с файлами того же типа и версии инструмента.
 
-### Remove an object
-Search references in modules, forms, roles, queries, extensions, reports and integration contracts. Identify data migration consequences before deletion.
+### 2. Определить объект и владельца
+Найти полный путь объекта, тип метаданных, родителя, стабильный идентификатор, состояние поддержки и принадлежность к основной конфигурации или расширению.
 
-### Vendor object change
-Prefer extension-compatible mechanism for supported configuration. Do not silently disable support.
+### 3. Исследовать состав объекта
+В зависимости от типа проверить:
+- реквизиты, измерения, ресурсы и табличные части;
+- формы, команды и обработчики;
+- модули объекта, менеджера и формы;
+- макеты и шаблоны;
+- подсистемы, функциональные опции и команды интерфейса;
+- роли, права и ограничения;
+- ссылки из запросов, отчётов, обменов и расширений.
 
-## Stop conditions
-Stop when target or representation is ambiguous, identity/reference impact cannot be established, or removal implies unplanned migration.
+### 4. Сформировать план
+Записать:
+- что добавить/изменить/удалить;
+- родительские и дочерние объекты;
+- влияние на существующие данные;
+- влияние на формы, команды, запросы и права;
+- совместимость с целевой версией;
+- способ проверки и возможный откат.
 
-## References
-Use `1c-extension-engineering` for extension behavior and `1c-form-engineering` for form descriptors.
+### 5. Изменить штатным способом
+Предпочитать EDT/Конфигуратор или уже настроенный генератор. Ручное редактирование XML выполнять только при понимании формата и сравнении с объектом, выгруженным той же версией. Не пересоздавать идентификаторы без необходимости.
+
+### 6. Проверить согласованность
+Убедиться, что:
+- имя и тип объекта соответствуют родителю;
+- обязательные связи существуют;
+- обработчики и команды ссылаются на реальные процедуры;
+- реквизиты имеют согласованные типы;
+- роли и подсистемы не забыты;
+- расширение не изменяет случайно основной объект;
+- diff не содержит ненужной повторной сериализации.
+
+### 7. Учитывать последствия для данных
+Добавление обязательного реквизита, смена типа, удаление измерения или изменение ключа может потребовать заполнения, конвертации или миграции данных. Не обещать, что изменения метаданных автоматически безопасны для существующей ИБ.
+
+## Кейсы
+
+### Добавление реквизита справочника
+Проверить тип, длину/точность, обязательность, значение по умолчанию, формы, поиск, обмены, права и совместимость. Не ограничиваться вставкой одного XML-узла.
+
+### Удаление реквизита или объекта
+Найти ссылки по коду, запросам, формам, ролям, обменам, расширениям и внешним контрактам. Определить, что будет со старыми данными и миграцией. Без этого не удалять.
+
+### Изменение типового объекта
+Сначала проверить поддержку и расширяемость. Не отключать поддержку или редактировать типовую конфигурацию незаметно для пользователя.
+
+### Различие «синоним» и «имя»
+Не переименовывать системное имя ради отображаемого текста. Отделять внутренний идентификатор от синонима и локализуемой подписи.
+
+## Критерии проверки
+XML-разбор доказывает только структурную разбираемость. Проверка ссылок доказывает целостность части зависимостей. Только штатная проверка платформы подтверждает принятие конфигурации платформой; только runtime-сценарий проверяет поведение.
+
+## Остановиться, если
+- неизвестен формат исходников;
+- идентичность объекта неоднозначна;
+- удаление/смена типа имеет последствия для данных;
+- изменение затрагивает поставщика/поддержку, но сценарий не определён.
+
+Связанные навыки: [формы](../1c-form-engineering/SKILL.md), [расширения](../1c-extension-engineering/SKILL.md), [миграции](../1c-upgrade-migration/SKILL.md).

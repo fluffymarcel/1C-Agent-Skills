@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C DCS Reporting"
-  short_description: "Build and debug DCS reports"
-  default_prompt: "Use the 1c-dcs-reporting skill for this 1C engineering task."
+  display_name: "Отчёты на СКД"
+  short_description: "Наборы данных, ресурсы, варианты и итоги"
+  default_prompt: "Разбери отчёт на СКД."

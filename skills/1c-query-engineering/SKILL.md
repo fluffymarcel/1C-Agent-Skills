@@ -1,40 +1,75 @@
 ---
 name: 1c-query-engineering
-description: Designs, explains, reviews, and optimizes the 1C:Enterprise query language, including virtual tables, joins, tabular sections, parameters, unions, aggregation, period boundaries, and query use in reports. Use for 1C query text, not direct DBMS SQL.
+description: Проектирует, объясняет и оптимизирует запросы на встроенном языке запросов 1С, включая виртуальные таблицы, соединения, табличные части, временные таблицы, параметры, группировки и границы периодов. Запускается при создании или анализе текста запроса 1С, но не для прямого SQL к СУБД.
 ---
 
-# 1C Query Engineering
+# Инженерия запросов 1С
 
-## Workflow
-1. Identify query owner: BSL module, report/DCS dataset, data processor or background job.
-2. Inspect actual metadata/types for all sources and fields. Never guess names or physical DBMS table structures.
-3. Define output contract: row grain, fields/types, filters, period boundaries, grouping, duplicates, missing references and expected totals.
-4. Select sources and joins based on row-preservation semantics. Check one-to-many relationships and tabular-section granularity before adding joins.
-5. Use virtual tables where semantics fit. Inspect parameters and period boundaries; do not emulate a virtual table with raw register records without evidence.
-6. Use typed query parameters; never concatenate user text into query source.
-7. Verify UNION compatibility, grouping, empty references, dates/time and ordering.
-8. If query belongs to DCS, separate query behavior from DCS grouping/resources/settings. DCS totals follow DCS settings; do not duplicate them blindly.
-9. Validate statically against metadata and target-version Designer help. Query execution against an information base is denied in this release.
+## До написания запроса
+Сначала определить смысл результата. Запрос с синтаксически корректным текстом может быть логически неверным из-за неправильной гранулярности, соединения, периода или контекста прав.
 
-## Cases
+## Алгоритм
 
-### Join introduces duplicate rows
-A document with multiple tabular-section lines becomes N rows after joining. Clarify output grain, then aggregate or intentionally change output shape. Never hide duplicates with arbitrary DISTINCT.
+### 1. Установить источник и владельца
+Определить, где находится запрос: модуль BSL, набор данных СКД, динамический список, регламентное задание или внешняя обработка. Найти вызывающий код, параметры и ожидаемую структуру результата.
 
-### End-of-day balance
-Inspect the actual accumulation register and virtual-table parameters. Confirm whether task asks for balance at period end or movement during a period.
+### 2. Подтвердить схему метаданных
+Для каждого источника проверить тип метаданных, имя поля, тип поля, ссылочные связи и табличные части. Не придумывать имена виртуальных таблиц и полей. Не использовать физические SQL-имена таблиц СУБД вместо источников языка запросов 1С.
 
-### SQL Server conversion
-Translate intent into 1C query language using 1C metadata. Do not paste SQL Server physical tables/TOP/ISNULL/GETDATE into a 1C Query object.
+### 3. Описать гранулярность
+Перед соединениями записать:
+- что означает одна строка результата;
+- какие ключи должны быть уникальными;
+- допускается ли несколько строк на документ/элемент;
+- какие поля обязательны;
+- как обрабатываются отсутствующие связи;
+- на каком уровне нужны суммы и итоги.
 
-### DCS total
-Check whether grouping/resources/totals belong to DCS. Do not add query totals simply because a user asks for report subtotals.
+### 4. Выбрать источники и соединения
+- Подбирать вид соединения по требованию сохранить или исключить строки.
+- Проверять отношения один-ко-многим и размножение строк.
+- При внешнем соединении внимательно смотреть, куда помещено условие: условие в параметрах источника, в секции соединения и во внешнем ГДЕ может менять результат по-разному.
+- Не скрывать проблему размножения строк произвольным РАЗЛИЧНЫЕ.
+- Отдельно учитывать табличные части, если отчёт ожидает одну строку на документ.
 
-## Output
-For substantive changes report sources, row grain, joins, parameters, period semantics, aggregate layer, duplicate risk and verification.
+### 5. Использовать виртуальные таблицы осмысленно
+Для остатков, оборотов и других агрегированных представлений:
+- установить нужный регистр и назначение задачи;
+- сверить доступную виртуальную таблицу и её параметры по документации целевой версии;
+- проверить период, момент времени, границы включения и отборы;
+- сравнить ожидаемую семантику с тем, что делает запрос;
+- не заменять виртуальную таблицу чтением сырых движений только ради привычного SQL-подхода.
 
-## Stop conditions
-Stop when metadata/business semantics cannot be established, target version affects syntax, or query execution requires unauthorized IB access.
+### 6. Параметры и типы
+Передавать значения через параметры объекта Запрос. Не склеивать текст запроса из пользовательского ввода. Проверять тип параметра, пустые значения, массивы ссылок и даты с временной составляющей.
 
-## References
-Use [DCS skill](../1c-dcs-reporting/SKILL.md) when part of DCS report.
+### 7. Группировки, объединения и временные таблицы
+- Для группировки проверить каждое неагрегатное поле.
+- Для ОБЪЕДИНИТЬ ВСЕ проверить число, порядок и совместимость типов колонок.
+- Для временных таблиц проверить порядок создания, повторное использование, отборы и объём промежуточных данных.
+- Не добавлять итоги одновременно в запрос и СКД без проверки двойной агрегации.
+
+### 8. Проверить права
+Установить, от чьего имени выполняется запрос и какие ограничения/права применяются. Не считать, что ручной запуск в Конфигураторе эквивалентен выполнению пользователем приложения.
+
+## Практические случаи
+
+### После соединения появились дубли
+Документ имеет несколько строк табличной части. Соединение с ней меняет гранулярность с «документ» на «строка табличной части». Сначала выяснить, что требуется: список документов с агрегированным представлением или детальные строки. Только потом выбирать группировку.
+
+### Остаток на конец дня
+Не подменять остаток оборотом. Уточнить момент, на который требуется остаток, проверить параметры виртуальной таблицы и режим включения границы периода. Для проверки использовать документацию версии и изолированную среду, если она разрешена.
+
+### Перенос SQL Server
+Не копировать TOP, ISNULL, GETDATE, физические имена таблиц и функции SQL Server. Перевести бизнес-смысл на источники, параметры и конструкции языка запросов 1С.
+
+### Отбор по правому соединению
+Если условие по полю правого источника попало во внешнее ГДЕ, проверить, не превратилось ли внешнее соединение фактически во внутреннее.
+
+## Формат ревью запроса
+Указать источник, гранулярность, соединения, параметры, виртуальные таблицы и их границы, группировки, риск дублей, влияние прав и доступный способ проверки.
+
+## Ограничение исполнения
+В этой версии проекта нет адаптера доступа к ИБ. Не запускать запросы на подключённой базе. Предлагать статический анализ и синтетические тестовые данные.
+
+Дополнительная матрица ошибок: [ревью запросов](references/query-review.md).

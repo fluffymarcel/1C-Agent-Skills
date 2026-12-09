@@ -1,40 +1,78 @@
 ---
 name: 1c-performance-diagnostics
-description: Diagnoses performance issues in 1C:Enterprise using reproducible measurements, query analysis, lock behavior, technological logs, cluster metrics, and execution traces. Use when investigating slow operations, reports, posting, locks, throughput, or resource spikes.
+description: Диагностирует медленные операции, отчёты, проведение документов, ожидания блокировок и рост нагрузки в 1С. Запускается при запросах на оптимизацию, анализ технологического журнала, профилирование, исследование запросов и причин задержек.
 ---
 
-# 1C Performance Diagnostics
+# Диагностика производительности 1С
 
-## Principle
-Do not optimize from intuition. Start with a measurable symptom, collect safe evidence, and prove that a proposed change improves an equivalent workload without changing business results.
+## Принцип
+Не оптимизировать по ощущению. Сначала зафиксировать симптом и измерения, затем сформировать проверяемую гипотезу, изменить минимальный участок и сравнить результат на сопоставимой нагрузке.
 
-## Workflow
-1. Define symptom: operation, affected users, time, frequency, expected vs observed duration.
-2. Establish platform/config versions, client/server topology, DBMS and environment.
-3. Collect reproducible evidence: timings, technological log, query/plan, lock waits, CPU/memory, metrics and relevant code.
-4. Classify bottleneck: query, lock, network, client UI, BSL logic, external service, resource pressure or background job.
-5. Trace operation through BSL modules and queries; confirm actual source and execution context.
-6. Form a falsifiable hypothesis and state which measurement should change.
-7. Design a narrow change. Consider virtual tables/parameters, data volume, transaction scope, lock behavior, batch size, caching and async work.
-8. Compare before/after on equivalent data/workload. Verify business result and concurrency behavior.
-9. Report baseline, environment, evidence, change, comparison, side effects and uncertainty.
+## Алгоритм
 
-## Cases
+### 1. Описать симптом
+Уточнить операцию, время, частоту, число пользователей, ожидаемую и фактическую длительность, масштаб данных и условия воспроизведения. Разделить постоянную медлительность и редкие пики.
 
-### Slow report without trace
-Do not rewrite immediately. Ask for one reproducible run, report/query, parameters and workload. Offer a minimal evidence-collection plan.
+### 2. Описать среду
+Зафиксировать платформу, конфигурацию, режим совместимости, СУБД, топологию клиент/сервер, число рабочих процессов и фоновые задачи, если эти сведения доступны. Не переносить результат теста на другой контур без оговорок.
 
-### Slow posting with lock wait
-Separate lock waiting from BSL/query execution. Trace transaction and competing operations before altering lock scope.
+### 3. Собрать evidence
+Искать минимально достаточные доказательства:
+- технологический журнал с безопасно обезличенными параметрами;
+- измерения времени операций;
+- текст и параметры запроса;
+- план запроса, если его получение разрешено;
+- ожидания блокировок и конкурирующие транзакции;
+- метрики CPU, памяти, диска и сети;
+- трассу вызовов BSL/внешних сервисов.
 
-### Query has many joins
-Check row grain, data volume, virtual-table parameters and plan evidence. A shorter query is not automatically faster.
+Не запрашивать дампы с реальными бизнес-данными, если хватает обезличенных фрагментов.
 
-### External API stalls
-Check timeout, connection reuse, retries and partial completion. Do not increase retries without idempotency analysis.
+### 4. Классифицировать задержку
+Разделить:
+- выполнение запроса;
+- ожидание блокировки;
+- работу BSL;
+- клиентское отображение/перерисовку;
+- сеть и внешний сервис;
+- фоновые задания;
+- нехватку ресурсов/очереди сервера.
 
-## Stop conditions
-Stop before recommending production changes if evidence is missing, target environment is unknown, or semantics change without controlled validation.
+Не называть проблему «медленным SQL», пока не отделено время ожидания от фактического выполнения.
 
-## References
-Read `references/diagnostics-playbook.md`.
+### 5. Сформировать гипотезу
+Для каждой гипотезы записать:
+- наблюдение;
+- предполагаемую причину;
+- поддерживающие данные;
+- что может опровергнуть гипотезу;
+- какую метрику изменит исправление;
+- побочный риск.
+
+### 6. Выбрать узкое изменение
+Возможные направления: форма запроса, виртуальная таблица и параметры, гранулярность результата, объём промежуточных данных, пакетная обработка, транзакционные границы, область блокировок, кэширование, асинхронный обмен. Выбирать только то, что связано с evidence.
+
+### 7. Сравнить до/после
+Использовать одинаковые условия, данные, параметры и нагрузку. Повторить измерения, сравнивать распределение, а не лучший единичный прогон. Проверить совпадение бизнес-результата и побочные эффекты для конкурирующих операций.
+
+## Типовые случаи
+
+### Медленный отчёт без трассы
+Не переписывать запрос. Получить воспроизводимый пример, параметры, типовой объём данных и лог одного выполнения. Объяснить пользователю, какие данные безопасно обезличить.
+
+### Долгое проведение и блокировки
+Отделить время ожидания от выполнения BSL/запросов. Найти транзакцию и конкурирующую операцию, проверить область и длительность блокировки до изменения её границ.
+
+### Запрос с большим числом соединений
+Сначала установить гранулярность, объём источников и реальный план. Количество строк и кардинальность связей важнее визуальной длины запроса.
+
+### Медленный внешний сервис
+Проверить время сети, тайм-аут, повторные вызовы и состояние внешней операции. Увеличение числа retry без идемпотентности может усугубить дефект.
+
+## Формат отчёта
+Симптом, среда, baseline, evidence, классификация задержки, гипотеза, изменение, сравнение до/после, влияние на корректность и конкуренцию, остаточная неопределённость.
+
+## Остановиться, если
+Нет измерений для вывода о причине, среда не определена, предлагается изменить транзакции/блокировки без тестового сценария или требуется запрещённая операция с ИБ.
+
+Плейбук измерений: [диагностика производительности](references/diagnostics-playbook.md).

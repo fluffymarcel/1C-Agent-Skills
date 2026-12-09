@@ -1,3 +1,3 @@
-# Integration evals
+# Проверки навыка интеграций
 
-See repository-level [integration scenarios](../../../evals/scenarios/integrations.md). Use mock services and synthetic payloads.
+Сценарии: [integration evals](../../../evals/scenarios/integrations.md). Использовать mock endpoints и synthetic payloads.

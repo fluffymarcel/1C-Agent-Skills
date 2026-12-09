@@ -1,35 +1,78 @@
 ---
 name: 1c-form-engineering
-description: Designs, inspects, changes, and reviews managed 1C:Enterprise forms, form attributes, commands, event handlers, visibility conditions, and client-server interactions. Use for managed form behavior, UI commands, form lifecycle, or form descriptors.
+description: Исследует и изменяет управляемые формы 1С, реквизиты, команды, обработчики событий, динамические списки и клиент-серверное взаимодействие. Запускается при дефектах интерфейса, скрытых командах, неправильной работе формы, асинхронных вызовах и изменении описания формы.
 ---
 
-# 1C Managed Form Engineering
+# Инженерия управляемых форм 1С
 
-Use for managed forms, attributes, commands, event handlers, dynamic lists and user interaction. For general BSL work use `1c-bsl-development`; for reports use `1c-dcs-reporting`.
+## Границы
+Использовать для поведения управляемых форм, их команд, реквизитов, элементов и событий. Общую BSL-логику передавать навыку разработки BSL; отчётные формы СКД - навыку СКД.
 
-## Workflow
-1. Locate the form, owning metadata object, module, descriptor, commands and related objects.
-2. Trace command definition -> form item/action -> handler -> invoked module/service -> data/result -> UI update.
-3. Identify role rights separately from UI visibility. Inspect visibility/availability expressions, attributes, functional options and form state.
-4. Determine client/server execution context, directives, asynchronous boundaries and lifecycle events.
-5. Define a minimal edit; preserve metadata identities; prefer native EDT/Designer workflows.
-6. Validate handler/command references, descriptor consistency, type compatibility, rights implications and client/server calls.
-7. Use target-version configuration/UI checks only in an authorized isolated environment.
-8. Report files/elements changed, call flow, rights assumptions, checks and remaining risks.
+## Алгоритм исследования
 
-## Cases
+### 1. Найти владельца формы
+Определить объект метаданных, вид формы, путь в проекте, модуль формы, описание формы, команды, реквизиты и связанные макеты. Установить, принадлежит ли форма основной конфигурации или расширению.
 
-### Command exists but is invisible
-Inspect command definition, form command availability, visibility expressions, rights, functional options and handler conditions. Fix the responsible layer; do not create a duplicate command before proving the existing one is unavailable by design.
+### 2. Проследить пользовательское действие
+Для дефекта команды пройти цепочку:
+1. команда определена в объекте или форме;
+2. команда включена в командный интерфейс;
+3. элемент формы связан с командой;
+4. условие видимости и доступности вычисляется;
+5. обработчик вызывает нужный метод;
+6. метод выполняется в допустимом контексте;
+7. результат обновляет форму.
 
-### Client event needs server data
-Keep UI updates on the client. Put data access in an appropriate server method, pass typed serializable arguments and apply the result only while the form state still matches the request.
+Не исправлять только последний видимый симптом.
 
-### Dynamic list displays missing rows
-Inspect list source, query, filters, parameters, selection and user rights. Do not assume the form module alone controls the result.
+### 3. Разделить видимость и права
+Проверить отдельно:
+- наличие команды в интерфейсе;
+- условие видимости;
+- условие доступности;
+- права роли на объект и действие;
+- функциональные опции;
+- состояние реквизитов формы;
+- серверную проверку права на выполнение операции.
 
-## Stop conditions
-Stop when form representation/version is unknown, command ownership is ambiguous, rights cannot be established, or runtime validation requires unavailable/unauthorized IB access.
+Скрытая кнопка не является защитой операции на сервере.
 
-## References
-See `references/casebook.md`. Database operations remain subject to `1c-database-safety`.
+### 4. Определить контекст обработчика
+Установить, где выполняется событие и какие объекты доступны. Для вызова сервера передавать только необходимые значения, а не элементы управления/контекст UI. Клиентский код отвечает за интерфейс; серверный - за работу с данными и бизнес-операцию в соответствующем контексте.
+
+### 5. Проверить жизненный цикл
+Учитывать события создания, открытия, чтения, записи, изменения, закрытия и повторного использования формы. Установить, не возникает ли гонка между инициализацией реквизитов, подпиской на события, фоновым вызовом и обновлением формы.
+
+### 6. Проверить асинхронность
+Для асинхронного вызова определить:
+- как передаётся результат;
+- что отображается во время ожидания;
+- что произойдёт при ошибке;
+- может ли пользователь изменить объект до завершения;
+- не применится ли устаревший результат к уже другой форме/объекту;
+- исключено ли повторное нажатие, если операция не идемпотентна.
+
+### 7. Изменить и проверить
+Предпочитать штатное редактирование в EDT/Конфигураторе. Для ручного XML убедиться в версии схемы и сравнить с соседней формой той же версии. Проверить ссылки обработчиков, реквизиты, типы, права, статанализ и runtime только в разрешённой среде.
+
+## Типовые случаи
+
+### Команда существует, но не видна
+Не создавать вторую команду. Проверить исходную команду, командный интерфейс, видимость, доступность, состояние реквизитов, права и функциональные опции. Определить первый уровень, где команда исключается.
+
+### Форма обновляется не теми данными
+Проверить параметры вызова и связь результата с текущим объектом. Для асинхронной операции использовать идентификатор запроса/объекта или проверять актуальность состояния перед применением результата.
+
+### Динамический список пуст только у одного пользователя
+Проверить отборы, параметры, вариант, права пользователя и RLS. Не считать запрос единственной возможной причиной.
+
+### Событие записи срабатывает дважды
+Проверить повторную подписку, повторное нажатие, повторный вызов сервера и логику возврата из обработчика. Не добавлять глобальный флаг, пока не установлен источник повторения.
+
+## Что должно быть в отчёте
+Путь и владелец формы, событие/команда, цепочка вызовов, клиент-серверные границы, условия видимости/прав, изменённые файлы, выполненные проверки и непроверенные сценарии.
+
+## Остановиться, если
+Не установлена версия описания формы, неоднозначен владелец команды, не определено поведение прав или runtime проверка требует недоступной/запрещённой ИБ.
+
+Подробности: [разбор форм](references/casebook.md).

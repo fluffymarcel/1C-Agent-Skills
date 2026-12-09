@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C Performance Diagnostics"
-  short_description: "Diagnose 1C performance bottlenecks"
-  default_prompt: "Use the 1c-performance-diagnostics skill for this 1C engineering task."
+  display_name: "Производительность 1С"
+  short_description: "Запросы, блокировки и технологический журнал"
+  default_prompt: "Исследуй измеряемую проблему производительности."

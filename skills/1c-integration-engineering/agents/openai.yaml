@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C Integration Engineering"
-  short_description: "Design 1C external integrations"
-  default_prompt: "Use the 1c-integration-engineering skill for this 1C engineering task."
+  display_name: "Интеграции 1С"
+  short_description: "HTTP, REST, OData и обмен данными"
+  default_prompt: "Спроектируй интеграцию 1С."

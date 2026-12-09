@@ -1,21 +1,23 @@
-# DCS workflow reference
+# Рабочая модель СКД
 
-## Composition pipeline
-1. Schema defines datasets, source queries, relationships, available fields, parameters and default settings.
-2. Settings define groupings, selected fields, filters, ordering, resources and appearance.
-3. Template composer creates an execution template.
-4. Composition processor retrieves and aggregates data into a hierarchical result.
-5. Output processor renders the spreadsheet/document view.
+## Цепочка компоновки
+1. Схема определяет наборы данных, запросы, связи, доступные поля, параметры и настройки по умолчанию.
+2. Настройки задают группировки, отборы, сортировки, ресурсы и оформление.
+3. Вариант может менять настройки отчёта для пользователя.
+4. Компоновщик формирует макет выполнения.
+5. Процессор компоновки собирает и агрегирует результат.
+6. Процессор вывода представляет итог в табличном/документном виде.
 
-A rendered report is not a flat query result: groupings, charts, tables and settings affect output.
+## Диагностика
+- Какой набор данных поставляет поле?
+- Какова гранулярность набора?
+- Могут ли связи размножать строки?
+- Какие параметры и типы переданы?
+- Какой вариант настроек использован?
+- Доступно ли поле пользовательским настройкам?
+- Не исключает ли запись ограничение/отбор?
+- Где выполняются итоги: запрос или СКД?
+- Соответствует ли макет иерархии результата?
 
-## Debugging checklist
-- Which dataset supplies the field?
-- What is its row grain?
-- Can dataset relations multiply rows?
-- Are parameters typed and passed correctly?
-- Which variant was used?
-- Is the field available to user settings?
-- Does a restriction remove fields or records?
-- Are totals composed in query or DCS?
-- Does the output template display the resulting structure?
+## Правило
+Не изменять запрос до проверки схемы, варианта и настроек, если пользовательский отчёт собирается через СКД.

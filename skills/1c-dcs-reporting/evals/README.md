@@ -1,3 +1,3 @@
-# DCS evals
+# Проверки навыка СКД
 
-See repository-level [DCS scenarios](../../../evals/scenarios/dcs.md).
+Сценарии: [DCS evals](../../../evals/scenarios/dcs.md). Использовать синтетические наборы и варианты настроек.

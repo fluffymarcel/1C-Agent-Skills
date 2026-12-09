@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C Query Engineering"
-  short_description: "Design and review 1C query language"
-  default_prompt: "Use the 1c-query-engineering skill for this 1C engineering task."
+  display_name: "Запросы 1С"
+  short_description: "Запросы, соединения, периоды и виртуальные таблицы"
+  default_prompt: "Разбери или спроектируй запрос 1С."

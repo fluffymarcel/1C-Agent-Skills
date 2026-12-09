@@ -1,4 +1,4 @@
 interface:
-  display_name: "1C Database Safety"
-  short_description: "Assess and block unsafe 1C database access"
-  default_prompt: "Use the 1c-database-safety skill for this 1C engineering task."
+  display_name: "Безопасность ИБ 1С"
+  short_description: "Проверка доступа и блокировка опасных действий"
+  default_prompt: "Проверь безопасность запрошенной операции с ИБ."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Права и безопасность 1С"
+  short_description: "Роли, RLS и привилегированный режим"
+  default_prompt: "Проверь модель прав и доступа 1С."

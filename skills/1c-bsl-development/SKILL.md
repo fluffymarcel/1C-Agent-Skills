@@ -1,44 +1,104 @@
 ---
 name: 1c-bsl-development
-description: Implements, repairs, explains, and reviews 1C:Enterprise BSL procedures, functions, modules, client-server behavior, transactions, error handling, and platform API usage. Use when changing or debugging BSL source code.
+description: Разрабатывает, исправляет и проверяет код BSL в модулях объектов, менеджеров, форм и общих модулях 1С. Запускается при изменении процедур и функций, обработчиков событий, клиент-серверного взаимодействия, транзакций, блокировок и ошибок выполнения.
 ---
 
-# 1C BSL Development
+# Разработка на BSL
 
-## Workflow
-1. Establish project representation, target platform and compatibility mode. Use `1c-project-discovery` when unknown.
-2. Locate exact metadata object/module/procedure and callers. Read adjacent implementation and local conventions.
-3. Determine module context: client, server, server without context, client/server, manager/object/form/common module and relevant directives.
-4. Trace inputs, return values, side effects, rights, transactions, locks, exceptions and public/exported contracts.
-5. Define expected behavior and a narrow patch. Avoid unrelated refactors/speculative abstractions.
-6. Implement using APIs verified for target version and actual project context.
-7. Review type assumptions, undefined/empty references, execution context, async calls, logging and localization.
-8. Validate using installed tools: diff review, BSL LS diagnostics, formatting if requested, compile/config validation and authorized tests.
-9. Report exactly what was inspected, statically analyzed, compiled and runtime-tested.
+## Главный принцип
+Изменять поведение минимально необходимым патчем. Перед написанием кода определить контекст модуля, контракт метода, побочные эффекты и целевую версию платформы.
 
-## Cases
+## Рабочий алгоритм
 
-### Client/server call
-A form button must refresh balances. Inspect handler and call path; keep UI changes on client; data retrieval in appropriate server procedure; pass typed/serializable arguments; verify async completion and current form state.
+### 1. Найти точку изменения
+- Установить полный путь метаданных и вид модуля.
+- Найти определение метода, все места вызова и связанные обработчики.
+- Проверить экспортируемость метода, параметры, возвращаемое значение и внешние контракты.
+- Просмотреть похожие методы рядом, но не копировать их ошибки.
 
-### Empty reference vs undefined
-Establish declared type and caller behavior. Distinguish undefined from typed empty reference where business semantics require it. Include tests for both.
+### 2. Установить контекст выполнения
+Определить:
+- клиент, сервер, сервер без контекста или клиент-сервер;
+- модуль формы, объекта, менеджера, команды или общий модуль;
+- доступные контекстные объекты;
+- директивы компиляции и аннотации;
+- синхронный или асинхронный вызов;
+- возможность сериализации параметров и результата.
 
-### Silent exception
-Trace transaction/business outcome and partial effects. Preserve useful diagnostics. Do not claim success after a failed operation.
+Не переносить клиентский объект в серверный метод. Не добавлять директиву компиляции, пока не понятно, где метод вызывается.
 
-## Review checklist
-- Are directives valid for module and target version?
-- Are client/server API calls placed correctly?
-- Are contracts and exports preserved?
-- Are values typed and empty states intentional?
-- Are rights, privileged mode, transactions and locks explicit?
-- Are exceptions observable without secret leakage?
-- Is external input validated?
-- Does code follow project conventions?
+### 3. Проверить контракт данных
+Для каждого параметра и результата определить тип, обязательность, допустимые пустые состояния и поведение при некорректном вводе. Различать:
+- Неопределено;
+- пустую ссылку конкретного типа;
+- отсутствие значения в структуре/соответствии;
+- пустую строку;
+- ноль и Ложь.
 
-## Verification
-Diff review != static analysis != compile != runtime test. Name tool/version and report failures/skips honestly.
+Не заменять эти состояния одной универсальной проверкой.
 
-## Stop conditions
-Stop when module context/version materially affects behavior but is unknown, contract is unclear, or an operation requires database access denied by policy.
+### 4. Проверить бизнес-контекст
+До изменения логики выяснить:
+- в какой момент жизненного цикла объекта вызывается метод;
+- кто имеет право инициировать действие;
+- участвует ли код в транзакции;
+- какие блокировки уже удерживаются;
+- может ли метод быть вызван повторно;
+- что произойдёт при исключении после частичного выполнения;
+- есть ли побочные эффекты во внешних системах.
+
+### 5. Внести изменение
+- Сохранить публичные сигнатуры, если изменение контракта не требуется задачей.
+- Не смешивать UI, предметную логику, доступ к данным и транспортный слой без причины.
+- Не дублировать уже существующие общие функции.
+- Не добавлять глобальный обработчик исключений, который скрывает причину.
+- Не менять форматирование несвязанных модулей.
+- Поддерживать стиль текущей конфигурации и локализацию.
+
+### 6. Проверить риски BSL
+Проверить релевантные пункты:
+- директивы и контекст;
+- типы, пустые ссылки и Неопределено;
+- экспортируемые методы;
+- клиент-серверные границы;
+- права и привилегированный режим;
+- транзакции и блокировки;
+- повторный вызов и идемпотентность;
+- исключения и журналирование;
+- внешние данные и сериализация;
+- совместимость с режимом платформы.
+
+### 7. Проверить результат
+Сначала прочитать diff. Затем использовать реально доступные средства: BSL Language Server, форматирование при необходимости, тесты и платформенную проверку. Не считать статический анализ доказательством runtime-поведения.
+
+## Разбор типовых дефектов
+
+### Клиентский обработчик обращается к данным
+Проследить цепочку от элемента формы до метода. UI-операции оставить на клиенте; получение данных выполнять в допустимом серверном контексте. Передавать минимальный набор типизированных значений. Возвращать данные, которые клиентский обработчик может безопасно применить.
+
+### Неопределено и пустая ссылка
+Проверить объявленный тип и все вызывающие места. Если метод должен различать «параметр не передан» и «передана пустая ссылка», обработать состояния раздельно и добавить тесты на оба варианта.
+
+### Исключение проглатывается
+Установить, была ли операция частично выполнена и как закрывается транзакция. Сохранить диагностическую информацию. Возвращать успешный результат только после подтверждённого успешного завершения.
+
+### Метод вызывается дважды
+Проверить событие формы, повторный запрос клиента, подписки на события и внешние ретраи. Не исправлять дубль глобальным флагом, пока не найден источник повторного вызова.
+
+## Проверка
+Для каждой изменённой процедуры указать:
+- исходное поведение;
+- новое поведение;
+- затронутый контекст выполнения;
+- изменённые контракты;
+- статические диагностики;
+- выполненные тесты;
+- непроверенные сценарии.
+
+## Остановиться, если
+- неизвестен контекст модуля и от него зависит допустимый вызов;
+- не определён бизнес-контракт;
+- изменение требует операции с ИБ, запрещённой политикой;
+- метод имеет внешние побочные эффекты, а безопасная проверка не определена.
+
+Подробные правила ревью: [чек-лист BSL](references/bsl-review-checklist.md).

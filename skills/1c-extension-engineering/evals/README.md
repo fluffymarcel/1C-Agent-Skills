@@ -1,3 +1,3 @@
-# Extension evals
+# Проверки навыка расширений
 
-See repository-level [extension scenarios](../../../evals/scenarios/extensions.md).
+Сценарии: [extension evals](../../../evals/scenarios/extensions.md). Использовать копии проектов и синтетические метаданные. Эти спецификации не являются доказательством runtime-проверки.

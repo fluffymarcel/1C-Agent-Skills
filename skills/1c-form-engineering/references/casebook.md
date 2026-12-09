@@ -1,16 +1,16 @@
-# Managed forms: casebook
+# Разбор дефектов управляемых форм
 
-## Visibility is not authorization
-A hidden command is UI behavior. Server-side rights remain authoritative.
+## Видимость не равна правам
+Условия видимости и доступности влияют на интерфейс. Право на серверную операцию нужно проверять независимо.
 
-## Context transfer
-Client/server calls must pass values supported by remote invocation. Do not pass UI controls or form item objects as business data.
+## Передача контекста
+Передавать на сервер типизированные значения, поддерживаемые удалённым вызовом. Не передавать элементы управления, ссылки на UI и произвольные контекстные объекты.
 
-## Async interaction
-Identify how completion is reported and whether current form state can change before the response arrives. Avoid applying stale results.
+## Асинхронный результат
+Определить, как сообщается завершение и может ли состояние формы измениться до возврата результата. Не применять устаревшие данные.
 
-## Dynamic lists
-A dynamic list's query, filters, parameters, selection and commands can be distributed across metadata and form module.
+## Динамический список
+Источник, запрос, параметры, отборы, вариант и права могут влиять на список одновременно. Исследовать цепочку, а не только модуль формы.
 
-## Manual XML
-Form descriptor schemas are version/tool dependent. Compare with an adjacent form exported by the same version; do not invent undocumented nodes.
+## Ручное изменение XML
+Схема описания формы зависит от версии и инструмента. Сравнивать с формой, выгруженной той же версией. Не придумывать узлы XML.

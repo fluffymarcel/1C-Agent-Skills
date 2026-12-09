@@ -1,3 +1,3 @@
-# Form Engineering evals
+# Проверки навыка форм
 
-See repository-level [forms scenarios](../../../evals/scenarios/forms.md). Use synthetic exports; do not connect to customer bases.
+Сценарии: [forms evals](../../../evals/scenarios/forms.md). Проверять связи команд, клиент-серверные границы и поведение при смене состояния формы.

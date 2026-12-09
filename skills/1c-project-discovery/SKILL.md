@@ -1,58 +1,105 @@
 ---
 name: 1c-project-discovery
-description: Maps an unfamiliar 1C:Enterprise repository, configuration export, EDT project, extension, or external report before changes. Use when project structure, platform version, metadata ownership, dependencies, or available tooling are unclear.
+description: Исследует неизвестный проект 1С, определяет формат исходников, версии платформы и конфигурации, структуру метаданных, зависимости и доступные инструменты. Запускается в начале работы с незнакомым репозиторием, при смене целевой версии или когда расположение и происхождение объекта неясны.
 ---
 
-# 1C Project Discovery
+# Исследование проекта 1С
 
-## When to use
-At the start of an unfamiliar 1C repository task, or when target object/version/toolchain is not established. Do not re-run full discovery for an already mapped task unless important context changed.
+## Цель и границы
+Сначала установить факты о проекте, затем выбирать способ изменения. Не выполнять полное сканирование повторно, если карта проекта уже актуальна и задача локальна. Не подключаться к информационной базе: этот навык работает в режиме анализа исходников.
 
-## Workflow
-1. **Protect workspace.** Identify repository root, branch and dirty state. Read AGENTS.md/CLAUDE.md/project instructions. Preserve user changes.
-2. **Classify representation.** Determine Designer file export, EDT project, extension, EPF/ERF source, scripts or mixed repo. Use actual files, not guessed paths.
-3. **Establish versions.** Separate installed platform, target runtime, configuration compatibility mode and configuration product/release. Record evidence for each.
-4. **Map requested object.** Find metadata descriptor, modules, forms, commands, templates, callers and references. Follow only dependencies needed for the task.
-5. **Discover toolchain.** Check actual availability/version of Designer CLI, EDT, BSL Language Server, Vanessa Runner, YAxUnit, OneScript, project scripts and CI. Docs do not prove installation.
-6. **Learn local conventions.** Inspect adjacent modules/objects for naming, localization, error handling, rights, transactions and tests.
-7. **Report a compact project map** with facts, assumptions and unknowns separated.
+## Алгоритм
 
-## Output
+### 1. Сохранить рабочее состояние
+- Определить корень репозитория, ветку и состояние Git.
+- Прочитать ближайшие `AGENTS.md`, `CLAUDE.md`, README и инструкции проекта.
+- Зафиксировать грязные файлы и пользовательские изменения.
+- Не выполнять reset, clean, checkout поверх изменений или массовую генерацию без необходимости.
+
+### 2. Определить вид проекта
+Классифицировать по фактическим признакам:
+- проект 1C:EDT;
+- файловая выгрузка конфигурации из Конфигуратора;
+- расширение конфигурации;
+- исходники внешней обработки/отчёта (EPF/ERF);
+- проект с несколькими конфигурациями или общими библиотеками;
+- смешанный проект с OneScript, Java, HTTP-сервисами, фронтендом или инфраструктурой.
+
+Не угадывать структуру по одному имени каталога. Искать проектные дескрипторы, файлы конфигурации, XML, BSL, сценарии сборки и CI.
+
+### 3. Разделить версии
+Отдельно записать:
+- версию платформы, установленную у разработчика;
+- версию платформы целевого окружения;
+- режим совместимости конфигурации;
+- версию прикладной конфигурации;
+- версию EDT, BSL Language Server и прочих инструментов.
+
+Не подменять режим совместимости установленной версией платформы.
+
+### 4. Найти объект и его контекст
+Для запрошенного объекта установить:
+- полное имя метаданных;
+- тип объекта и родительский объект;
+- модуль объекта/менеджера/формы или общий модуль;
+- формы, команды, макеты, подписки, роли и функциональные опции;
+- вызывающие и вызываемые процедуры;
+- связанные запросы и регистры;
+- внешние контракты и тесты.
+
+Использовать поиск по символам и ссылкам, если IDE/BSL LS уже доступны. Не читать весь репозиторий, когда достаточно ограниченного графа зависимостей.
+
+### 5. Инвентаризировать инструменты
+Проверить фактическое наличие и версии:
+- 1C:EDT и Конфигуратор;
+- BSL Language Server;
+- YAxUnit;
+- Vanessa Automation и Vanessa Runner;
+- OneScript;
+- Gitsync;
+- командных сценариев сборки и CI.
+
+Наличие ссылки в документации не доказывает наличие инструмента в окружении. Команды и параметры сверять через локальный `--help` или официальную документацию нужной версии.
+
+### 6. Зафиксировать соглашения проекта
+Изучить соседние объекты того же типа: имена процедур, директивы компиляции, обработку исключений, транзакции, локализацию, роли, стиль запросов и структуру тестов. Не навязывать чужой стиль поверх работающего соглашения без причины.
+
+## Формат карты проекта
+
 ```text
-Repository/source representation:
-Target object and scope:
-Installed platform:
-Target platform:
-Compatibility mode:
-Configuration/product version:
-Relevant metadata and modules:
-Callers/dependencies:
-Available tools and versions:
-Local conventions:
-Dirty files/user changes:
-Unknowns/risks:
-Recommended next action:
+Формат проекта:
+Корень и ветка:
+Состояние незакоммиченных изменений:
+Установленная платформа:
+Целевая платформа:
+Режим совместимости:
+Версия конфигурации:
+Объект и полный путь метаданных:
+Связанные модули/формы/команды:
+Зависимости и вызывающие места:
+Доступные инструменты и версии:
+Соглашения проекта:
+Неизвестные факты:
+Риски:
+Следующий минимальный шаг:
 ```
 
-## Cases
+## Практические случаи
 
-### Unknown configuration export
-Input: repository contains `Documents/Invoice/Ext/ObjectModule.bsl`, metadata XML, forms and a configuration descriptor.
-Correct: identify format and descriptor, confirm ownership, inspect adjacent modules/forms.
-Incorrect: assume EDT or invent a universal XML path.
+### Смешанная выгрузка
+Есть XML-описания, BSL-модули и конфигурационный дескриптор, но нет файла проекта EDT. Сначала определить формат выгрузки и связь XML с метаданными. Не создавать структуру EDT «по аналогии».
 
-### Version mismatch
-Input: docs mention 8.3.24, local install 8.3.27, compatibility mode 8.3.20.
-Correct: keep installed platform, target runtime and compatibility mode distinct.
-Incorrect: report one generic “version 8.3.27”.
+### Несколько платформ в документации
+В README указана 8.3.24, локально установлена 8.3.27, а конфигурация совместима с 8.3.20. Записать три разных факта и установить, на какой среде требуется проверить изменение.
 
-### Dirty worktree
-Input: user edits already exist in the target module.
-Correct: preserve diff and avoid overwrite; report conflict.
-Incorrect: reset, stash, discard or replace user changes.
+### Локальные изменения пользователя
+Целевой модуль уже изменён до начала работы. Сохранить изменения, не заменять файл целиком и построить патч поверх текущего состояния.
 
-## Stop conditions
-Stop when target object is ambiguous, project rules conflict, relevant platform version is unknown, or changes could overwrite dirty work.
+## Критерии завершения
+Исследование завершено, когда известны формат проекта, целевая версия, точный объект, его ближайшие зависимости, локальные соглашения и реально доступный инструмент проверки. Остальную документацию читать только по мере необходимости.
 
-## References
-Use [source register](../../docs/source-register.md). Keep database operations under `1c-database-safety`.
+## Остановиться, если
+- целевой объект неоднозначен;
+- исходники не соответствуют заявленной конфигурации;
+- версия критична для решения, но неизвестна;
+- проект содержит незакоммиченные изменения, которые нельзя безопасно обойти.

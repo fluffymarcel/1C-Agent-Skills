@@ -1,21 +1,21 @@
-# Extension patterns
+# Паттерны анализа расширений
 
-## Ownership
-- Base-owned, borrowed or extension-owned?
-- Which attributes/forms/commands/modules are affected?
-- Does another extension touch the same object/method?
-- Does the base configuration expose a supported extension point?
+## Владение
+- Объект основной конфигурации, заимствованный или собственный объект расширения?
+- Какие реквизиты/формы/команды/модули меняются?
+- Затрагивает ли другой extension тот же объект?
+- Есть ли штатная точка расширения для требуемого поведения?
 
-## Compatibility
-- Platform release?
-- Base configuration release?
-- Compatibility mode?
-- Is a method signature version-dependent?
-- Can a vendor update change the behavior?
+## Совместимость
+- Версия платформы?
+- Версия основной конфигурации?
+- Режим совместимости?
+- Зависит ли перехват от сигнатуры метода?
+- Может ли обновление поставщика изменить контракт?
 
-## Verification
-- Validate metadata references.
-- Build extension with supported tooling.
-- Load only into authorized disposable test base.
-- Re-export and compare expected diff.
-- Exercise client/server behavior.
+## Проверка
+- Проверить связи метаданных.
+- Собрать расширение штатным инструментом.
+- Загрузить только в разрешённую disposable test base.
+- Повторно выгрузить и сравнить ожидаемый diff.
+- Проверить клиент-серверное поведение.

@@ -1,34 +1,64 @@
 ---
 name: 1c-dcs-reporting
-description: Engineers 1C:Enterprise reports built with the Data Composition System (СКД/DCS), including schemas, datasets, parameters, fields, resources, groupings, variants, templates, and query interactions. Use when building, debugging, or optimizing a DCS report.
+description: Проектирует, отлаживает и оптимизирует отчёты на Системе компоновки данных (СКД), включая наборы данных, поля, параметры, связи, ресурсы, группировки, варианты и макеты. Запускается при изменении или диагностике отчёта на СКД и его настроек.
 ---
 
-# 1C Data Composition System Reporting
+# Отчёты на СКД
 
-## Workflow
-1. Identify report type, owner metadata, schema, report module, datasets and source query.
-2. Map composition: dataset -> fields/relationships/parameters -> available fields -> defaults -> user variant -> template -> processor -> output.
-3. State expected output grain and grouping hierarchy.
-4. Inspect fields, resources, calculated fields, parameters, restrictions, relationships and variant settings.
-5. Separate query behavior from DCS behavior. DCS totals follow DCS settings; do not duplicate them blindly in query text.
-6. Implement the smallest supported change with native Designer/EDT conventions and stable identities.
-7. Validate schema references, field availability, parameter types, grouping/resource levels and output template.
-8. Use target-version validation and authorized sandbox/runtime report checks where available.
-9. Report which layer changed and what evidence proves the result.
+## Модель выполнения
+Рассматривать отчёт как цепочку: схема компоновки -> наборы данных -> доступные поля и связи -> параметры -> настройки/вариант -> макет компоновки -> процессор -> результат. Не считать текст запроса единственным источником поведения отчёта.
 
-## Cases
+## Рабочий алгоритм
 
-### Totals are doubled
-Trace query grain and aggregation. Determine whether query already aggregates and DCS applies grouping/resources again.
+### 1. Установить владельца и схему
+Найти объект отчёта, схему компоновки, модуль, наборы данных, запросы, макеты и сохранённые варианты. Установить целевую версию и формат источников.
 
-### Report is empty for one user
-Inspect report variant, parameters, rights/RLS context, restrictions and query filters. Do not assume query defect is the only cause.
+### 2. Описать результат
+Уточнить:
+- строки какого уровня ожидаются;
+- иерархия группировок;
+- какие поля должны быть доступны пользователю;
+- какие ресурсы суммируются/вычисляются;
+- где применяются отборы;
+- какие итоги и сортировки ожидаются;
+- какой вариант настроек участвует в проблеме.
 
-### Field absent from user field selection
-Inspect dataset output, aliases, available fields, restrictions and settings. Confirm it is exposed at the correct level.
+### 3. Проверить наборы данных
+Для каждого набора исследовать источник, поля, параметры, связи и доступные поля. Учитывать гранулярность и возможное размножение строк при связях между наборами.
 
-## Stop conditions
-Stop if schema/version or actual variant/parameter set is unavailable, or execution requires unauthorized database access.
+### 4. Разделить обязанности запроса и СКД
+Запрос может отбирать и возвращать данные на нужном уровне. СКД может группировать, агрегировать, сортировать, строить иерархии, вычисляемые поля и представление. Не добавлять итоги в запрос, пока не проверено, не выполняет ли ту же агрегацию СКД.
 
-## References
-Read `references/dcs-workflow.md` for pipeline and debugging detail.
+### 5. Проверить настройки и варианты
+Установить, какой вариант реально запускается. Проверить сохранённые настройки, пользовательские отборы, параметры, доступность полей, ограничения и значения по умолчанию.
+
+### 6. Проверить ресурсы и выражения
+Для каждого ресурса определить поле-источник, выражение, уровень группировки и поведение при пустых значениях. Проверить, не выполняется ли одна и та же агрегация повторно.
+
+### 7. Проверить макет и вывод
+Установить, соответствует ли макет структуре результата. Проверить оформление групп, итоги, заголовки, условное оформление, диаграммы и вложенные области, если они применяются.
+
+### 8. Проверить результат
+Проверить ссылки схемы, типы параметров, доступные поля, настройки и структуру макета. Выполнение запроса в ИБ в текущем репозитории запрещено; для runtime-результата нужен разрешённый тестовый контур.
+
+## Типовые случаи
+
+### Суммы удвоились
+Сравнить гранулярность исходного набора и связей, проверить агрегирование запроса и ресурсы СКД. Не использовать РАЗЛИЧНЫЕ для сокрытия проблемы.
+
+### Отчёт пуст у одного пользователя
+Проверить вариант, параметры, отборы, ограничения, права и контекст RLS. Сравнивать безопасные обезличенные данные и настройки, а не раскрывать клиентские записи.
+
+### Поле не доступно в настройках
+Проверить набор данных, алиас, доступные поля, тип, ограничения и настройки СКД. Поле может существовать в запросе, но не быть выведено/доступно на нужном уровне.
+
+### Итоги отличаются между вариантами
+Сравнить группировки, ресурсы, вычисляемые поля, пользовательские варианты и отборы. Не считать изменение запроса единственным решением.
+
+## Формат результата
+Указать схему и набор данных, гранулярность, связи, параметры, настройки/вариант, слой агрегации, макет и уровень проверки.
+
+## Остановиться, если
+Неизвестен фактический вариант, не определены параметры, формат схемы не подтверждён целевой версией или выполнение требует запрещённого подключения к ИБ.
+
+Подробная модель: [рабочий процесс СКД](references/dcs-workflow.md).

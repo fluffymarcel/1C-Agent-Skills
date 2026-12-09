@@ -1,4 +1,4 @@
-name: Validate Agent Skills
+name: Проверка Agent Skills
 
 on:
   push:
@@ -7,8 +7,16 @@ on:
       - "scripts/**"
       - "evals/**"
       - "docs/**"
+      - "tutorials/**"
       - "README.md"
+      - "README.uk.md"
+      - "README.en.md"
       - "Socratic-Tutor.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "ROADMAP.md"
+      - "SECURITY.md"
+      - "NOTICE.md"
       - ".github/workflows/validate-skills.yml"
   pull_request:
     paths:
@@ -16,8 +24,16 @@ on:
       - "scripts/**"
       - "evals/**"
       - "docs/**"
+      - "tutorials/**"
       - "README.md"
+      - "README.uk.md"
+      - "README.en.md"
       - "Socratic-Tutor.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "ROADMAP.md"
+      - "SECURITY.md"
+      - "NOTICE.md"
       - ".github/workflows/validate-skills.yml"
   workflow_dispatch:
 
@@ -28,15 +44,15 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Получить исходный код
+        uses: actions/checkout@v7.0.1
+      - name: Установить Python
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
-      - name: Validate skill format and references
+      - name: Проверить skills и метаданные Codex
         run: python scripts/validate_skills.py
-      - name: Check local documentation links
+      - name: Проверить локальные ссылки Markdown
         run: python scripts/check_links.py
-      - name: Test installer behavior
+      - name: Проверить установщик Codex и Claude
         run: python scripts/test_installer.py
