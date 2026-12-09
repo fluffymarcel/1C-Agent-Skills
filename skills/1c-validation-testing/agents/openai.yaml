@@ -1,0 +1,4 @@
+interface:
+  display_name: "1C Validation Testing"
+  short_description: "Verify 1C changes with evidence"
+  default_prompt: "Use the 1c-validation-testing skill for this 1C engineering task."

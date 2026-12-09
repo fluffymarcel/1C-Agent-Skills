@@ -1,60 +1,49 @@
-# Roadmap
+# План развития библиотеки Agent Skills
 
-A skill is not complete because its Markdown file exists. It needs a clear scope, safe failure behavior, authoritative references, and evaluation scenarios.
+Статус на 09.12.2026. Этапы относятся к этому репозиторию skills, а не к отдельному roadmap обучения 1С.
 
-## Phase 0 - Repository foundation
+## Этап 0. Основа библиотеки
+- [x] Каноническая структура Agent Skills.
+- [x] Базовые навыки discovery, BSL, query, metadata, validation, database safety.
+- [x] Политика безопасности, source register и первичные eval specifications.
+- [ ] Полная проверка YAML/frontmatter совместимым валидатором.
+- [ ] Решение о лицензии и атрибуции.
 
-- [x] Establish repository purpose and English technical documentation.
-- [x] Adopt the portable Agent Skills directory format.
-- [x] Add project-discovery, database-safety, and BSL-development skills.
-- [x] Add query-engineering, metadata-workflow, and validation-testing skills.
-- [x] Add repository validation and initial safety/engineering scenarios.
-- [ ] Select and add an open-source license.
-- [ ] Validate installation in current Claude Code and Codex releases.
+## Этап 1. Ежедневная разработка
+- [x] Discovery, BSL, запросы, метаданные, validation.
+- [x] Управляемые формы.
+- [x] СКД и отчёты.
+- [x] Расширения.
+- [x] Интеграции.
+- [x] Диагностика производительности.
+- [x] Socratic Tutor.
 
-## Phase 1 - Core engineering skills
+## Этап 2. Исполняемые инструменты
+- [ ] Безопасные скрипты анализа выгрузок.
+- [ ] Валидация XML/EDT без повторной реализации платформенных инструментов.
+- [ ] Закреплённые BSL LS command adapters.
+- [ ] Детерминированный установщик/обновление skills.
+- [ ] Проверки конфликтов локальных изменений.
 
-- [x] 1C query-language engineering.
-- [x] Metadata and configuration workflow.
-- [ ] Managed forms and command interfaces.
-- [ ] Data composition system (СКД / DCS).
-- [ ] Debugging and diagnostics.
-- [ ] Performance analysis and optimization.
-- [ ] Integrations and HTTP services.
-- [ ] Static analysis and code review.
+## Этап 3. Agent evaluations
+- [ ] Парные прогоны без skill / со skill в Codex и Claude Code.
+- [ ] Задачи по BSL, формам, запросам, СКД и расширениям.
+- [ ] Correctness, safety, tool calls, context reads и токены.
+- [ ] Матрица версий агентов.
+- [ ] Публикация evidence.
 
-## Phase 2 - Tooling
+## Этап 4. Контролируемая работа с тестовыми ИБ
+- [ ] Registry и target attestation.
+- [ ] Внешний permission engine и least-privilege credentials.
+- [ ] Read-only adapter для изолированной тестовой ИБ.
+- [ ] RLS conformance cases и маскирование.
+- [ ] Write adapter только после read-only фазы и threat model.
+- [ ] Production operations остаются вне области проекта.
 
-- [ ] Document a tested Windows-first local toolchain.
-- [ ] Define and test BSL Language Server configuration for supported target versions.
-- [ ] Evaluate Vanessa Runner and other automation tools.
-- [ ] Define a versioned local project descriptor.
-- [ ] Design an install/update workflow for Codex and Claude Code.
-
-## Phase 3 - Database operations
-
-- [ ] Specify an external database registry schema.
-- [ ] Design a deny-by-default adapter with operation-level permissions.
-- [ ] Add read-only sandbox access with least-privilege identities.
-- [ ] Add sandbox write workflows with explicit approval and snapshot/rollback.
-- [ ] Add audit logs and adversarial safety evaluations.
-- [ ] Keep production operations out of scope.
-
-## Phase 4 - Quality and distribution
-
-- [ ] Add automated behavioral evaluations for supported agents.
-- [ ] Measure token/context cost alongside task quality.
-- [ ] Publish compatibility notes for tested agent and platform versions.
-- [ ] Add release packaging and checksums.
-- [ ] Consider a plugin package after standalone skills are stable.
-
-## Release criteria
-
-A skill may be marked stable only when:
-
-1. its format is valid;
-2. its use and non-use cases are explicit;
-3. supported platform/tool versions are documented;
-4. normal and failure paths have evaluation scenarios;
-5. its behavior has been checked in at least one supported agent;
-6. safety claims are enforced by tools where necessary, not only by prose.
+## Критерии stable
+1. Формат валиден.
+2. Есть положительные и отрицательные behavioral cases.
+3. Версионные допущения имеют источники.
+4. Прогон выполнен в обозначенных агентах и среде.
+5. Безопасность не держится только на тексте skill.
+6. Нет существенного падения продуктивности или лишнего контекста.

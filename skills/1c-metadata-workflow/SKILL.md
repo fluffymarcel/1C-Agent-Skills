@@ -1,76 +1,35 @@
 ---
 name: 1c-metadata-workflow
-description: Inspect, plan, review, and make focused changes to 1C:Enterprise configuration metadata, including catalogs, documents, registers, reports, data processors, common modules, forms, and extensions. Use when a task changes the configuration model or exported metadata files.
+description: Inspects, plans, changes, and validates 1C:Enterprise metadata, including catalogs, documents, registers, modules, forms, reports, common modules, subsystems, roles, templates, and exported XML or EDT source. Use for configuration structure or metadata changes.
 ---
 
 # 1C Metadata Workflow
 
-## Purpose
-
-Change the smallest relevant part of a 1C configuration while preserving its metadata identity, object relationships, project conventions, and compatibility constraints.
-
 ## Workflow
+1. Identify representation: Designer export, EDT project, extension, EPF/ERF or mixed repo.
+2. Locate exact object and parent hierarchy. Inspect descriptor, child objects, modules, forms, commands, templates and dependencies.
+3. Establish ownership: base, borrowed or extension-owned. Check support state and extension mechanisms.
+4. Define behavior, not just requested file edits. Plan affected objects, UUIDs, references, rights, subsystem visibility, localization and data consequences.
+5. Choose native EDT/Designer/generation workflow. Avoid manually constructing undocumented XML.
+6. Preserve stable identifiers and descriptor relationships unless migration/recreation is part of the task.
+7. Make smallest coherent edit. Avoid unrelated serialization churn.
+8. Validate references, parent/child consistency, types, names, module/form/command links and rights implications.
+9. Run native validation/build/round-trip only in an authorized isolated environment; XML parse alone is not platform validation.
+10. Report metadata changed, identities preserved/changed, dependencies, verification and migration risks.
 
-### 1. Discover the representation
+## Cases
 
-Identify whether the project is:
+### Add a catalog attribute
+Check type, requiredness, default/empty values, forms, modules, exchange, roles and compatibility. Do not merely insert one XML node.
 
-- a Designer file-based configuration export;
-- an EDT project;
-- an extension;
-- an external data processor or report;
-- a mixed source/build repository.
+### Remove an object
+Search references in modules, forms, roles, queries, extensions, reports and integration contracts. Identify data migration consequences before deletion.
 
-Do not assume that metadata file paths or XML layouts are universal. Determine the representation and platform/tool version from project evidence.
-
-### 2. Identify the target object
-
-- Resolve the exact metadata object and its parent hierarchy.
-- Inspect its metadata descriptor, child objects, modules, forms, commands, templates, and related objects as relevant.
-- Identify references from other objects and public interfaces that may depend on it.
-- Check whether the object belongs to a vendor-supported configuration or an extension.
-- Identify the required application behavior, not just the requested file edit.
-
-### 3. Plan the metadata change
-
-Write a concise change plan before editing:
-
-- objects to add, change, or remove;
-- attributes, dimensions, resources, tabular sections, forms, and commands affected;
-- references and dependent modules;
-- compatibility and rights implications;
-- migration or data-impact considerations;
-- validation required.
-
-Do not create metadata objects merely because a task mentions a field or screen. Confirm the correct metadata type and ownership first.
-
-### 4. Edit using the project's native workflow
-
-- Prefer the project's established EDT, Designer, or generation workflow.
-- Preserve stable metadata identifiers and required descriptor relationships.
-- Follow existing naming, synonym, comment, localization, and object-order conventions.
-- Avoid hand-editing generated XML when a native tool can perform the same operation safely.
-- If a manual text edit is necessary, compare it with neighboring object descriptors and inspect the complete diff.
-- Avoid unrelated metadata reserialization or version-control noise.
-- Do not remove or rename objects without checking references and data consequences.
-
-### 5. Validate structure and behavior
-
-- Confirm that every referenced module, form, command, template, and metadata object exists.
-- Check object names, types, ownership, and references.
-- Inspect rights, functional options, subsystems, and localization where relevant.
-- Use the native platform/EDT validation or configuration build workflow only in an approved isolated environment.
-- Do not update or convert an information base under the current repository policy; no database adapter is available.
-- Distinguish XML consistency checks from platform validation and runtime verification.
-
-### 6. Report the result
-
-Summarize metadata objects changed, object relationships affected, stable identifiers preserved or intentionally changed, source files changed, validation performed and not performed, and unresolved compatibility/migration/runtime risks.
+### Vendor object change
+Prefer extension-compatible mechanism for supported configuration. Do not silently disable support.
 
 ## Stop conditions
-
-Stop before editing when the configuration representation is unclear, object identity is ambiguous, a vendor-supported object cannot be safely extended, the requested change implies destructive data migration, or the required platform validation would require an unavailable/unauthorized information base.
+Stop when target or representation is ambiguous, identity/reference impact cannot be established, or removal implies unplanned migration.
 
 ## References
-
-See official configuration requirements in the repository source register and the architecture/discovery workflow. Use the native tool's documentation for the exact project representation and version.
+Use `1c-extension-engineering` for extension behavior and `1c-form-engineering` for form descriptors.

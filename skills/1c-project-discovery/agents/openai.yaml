@@ -1,0 +1,4 @@
+interface:
+  display_name: "1C Project Discovery"
+  short_description: "Explore 1C project structure, version and tooling"
+  default_prompt: "Use the 1c-project-discovery skill for this 1C engineering task."

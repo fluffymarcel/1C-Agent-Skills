@@ -1,64 +1,173 @@
 # 1C Agent Skills
 
-An open collection of focused, reusable Agent Skills for 1C:Enterprise engineering.
+<div align="center">
 
-The project targets Claude Code, OpenAI Codex, and other agents that support the Agent Skills format. It helps agents inspect 1C projects, work with BSL and metadata, reason about query-language tasks, use platform tooling deliberately, and verify results without crossing explicit safety boundaries.
+**Практические навыки ИИ-агентов для разработки и инженерии на 1С:Предприятие**
 
-> Project status: early development. Skills are workflow guidance, not a database connector or a security boundary. The initial release does not authorize agents to connect to or modify an information base.
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-portable-6C5CE7?style=for-the-badge)](https://agentskills.io/)
+[![Codex](https://img.shields.io/badge/OpenAI-Codex-111827?style=for-the-badge&logo=openai&logoColor=white)](https://developers.openai.com/codex/skills/)
+[![Claude Code](https://img.shields.io/badge/Anthropic-Claude%20Code-D97757?style=for-the-badge)](https://code.claude.com/docs/en/skills)
+[![1C](https://img.shields.io/badge/Platform-1C%3AEnterprise-1F6F50?style=for-the-badge)](https://1c-dn.com/)
 
-## Included skills
+*Не коллекция длинных промптов. Набор процедур, инструментов, реальных инженерных сценариев и проверок качества.*
 
-| Skill | Purpose |
+</div>
+
+---
+
+## Что это
+
+**1C Agent Skills** - открытая библиотека специализированных Agent Skills, которая помогает Claude Code, OpenAI Codex и совместимым агентам решать конкретные задачи разработки на 1С:Предприятие.
+
+Цель - не заставить модель «знать всю 1С» из одного гигантского файла, а дать ей правильный рабочий процесс:
+
+1. Исследовать реальный проект и его ограничения.
+2. Найти фактические объекты, модули, зависимости и контекст выполнения.
+3. Выбрать подходящий инструмент, если он установлен и разрешён.
+4. Выполнить минимальное изменение по правилам платформы и проекта.
+5. Проверить результат доступными средствами.
+6. Отчитаться о доказательствах, ограничениях и непроверенных участках.
+
+## Кому пригодится
+
+| Роль | Практическая польза |
 |---|---|
-| [1c-project-discovery](skills/1c-project-discovery/SKILL.md) | Map an unfamiliar 1C source project before changing it. |
-| [1c-database-safety](skills/1c-database-safety/SKILL.md) | Assess information-base requests and default to deny. |
-| [1c-bsl-development](skills/1c-bsl-development/SKILL.md) | Make narrow, version-aware BSL changes. |
-| [1c-query-engineering](skills/1c-query-engineering/SKILL.md) | Design and review queries using 1C query-language semantics. |
-| [1c-metadata-workflow](skills/1c-metadata-workflow/SKILL.md) | Inspect and change configuration metadata without blind XML edits. |
-| [1c-validation-testing](skills/1c-validation-testing/SKILL.md) | Select and report static, build, and runtime checks accurately. |
+| Разработчик 1С | Точечные изменения BSL, метаданных, форм, запросов и расширений с проверкой результата. |
+| Аналитик | Уточнение структуры объектов, зависимостей, бизнес-правил и проверяемых критериев. |
+| QA / тестировщик | Выбор уровня проверки, проектирование тестов, диагностика регрессий. |
+| Архитектор | Анализ связности, границ расширений, прав, версий и технических рисков. |
+| Администратор / DevOps | Разбор доступного toolchain и безопасная диагностика без самовольных операций. |
+| Наставник / учащийся | Пошаговое объяснение сложных тем через отдельный Socratic Tutor skill. |
 
-## Install a skill
+## Принципы проекта
 
-The repository keeps one canonical copy of each skill under skills/.
+- **Русский для людей.** README, методология, пояснения и примеры ориентированы на русскоязычных разработчиков. Термины 1С сохраняются в привычном виде; украинские и английские источники включаются, когда это полезно.
+- **Один переносимый слой.** Канонические навыки написаны в формате Agent Skills. Для Codex и Claude Code используются отдельные каталоги установки и опциональные метаданные, а не две расходящиеся версии каждой инструкции.
+- **Применение, не болтовня.** Каждый навык содержит конкретный рабочий алгоритм, критерии выбора, граничные случаи, проверку и отчёт.
+- **Постепенная загрузка.** Краткий SKILL.md направляет агента к references и scripts только при необходимости.
+- **Никаких выдуманных возможностей.** Навык не считается доступом к платформе, базе или MCP.
+- **Безопасность вне промпта.** Реальные разрешения обеспечиваются инструментами, ОС, ролями и изоляцией, а не обещаниями модели.
+- **Версионная дисциплина.** Поведение, зависящее от платформы, конфигурации или инструмента, должно иметь версионную опору.
+- **Доказательства важнее уверенности.** Статический анализ, компиляция и runtime-тест - разные уровни проверки.
 
-Copy the selected skill directory into the host application's discovery directory:
+## Навыки
 
-- Codex: .agents/skills/<skill-name>/
-- Claude Code: .claude/skills/<skill-name>/
+| Skill | Для чего включать |
+|---|---|
+| [1c-project-discovery](skills/1c-project-discovery/SKILL.md) | Исследование неизвестной конфигурации, EDT-проекта, расширения или выгрузки |
+| [1c-database-safety](skills/1c-database-safety/SKILL.md) | Любой запрос на подключение, чтение или изменение информационной базы |
+| [1c-bsl-development](skills/1c-bsl-development/SKILL.md) | Разработка, исправление и ревью BSL |
+| [1c-query-engineering](skills/1c-query-engineering/SKILL.md) | Язык запросов 1С, виртуальные таблицы, параметры, соединения, СКД |
+| [1c-metadata-workflow](skills/1c-metadata-workflow/SKILL.md) | Объекты конфигурации, XML/EDT, формы, расширения и зависимости |
+| [1c-validation-testing](skills/1c-validation-testing/SKILL.md) | Статический анализ, проверка конфигурации, сборка и тесты |
+| [1c-form-engineering](skills/1c-form-engineering/SKILL.md) | Управляемые формы, команды, события, реквизиты и клиент-сервер |
+| [1c-dcs-reporting](skills/1c-dcs-reporting/SKILL.md) | Система компоновки данных, схемы, настройки, макеты и отчёты |
+| [1c-extension-engineering](skills/1c-extension-engineering/SKILL.md) | Расширения конфигурации, заимствование, перехваты и совместимость |
+| [1c-integration-engineering](skills/1c-integration-engineering/SKILL.md) | HTTP-сервисы, REST/OData, JSON, обмены и внешние системы |
+| [1c-performance-diagnostics](skills/1c-performance-diagnostics/SKILL.md) | Анализ запросов, блокировок, технологического журнала и производительности |
+| [socratic-tutor](skills/socratic-tutor/SKILL.md) | Обучение 1С через вопросы, диагностику пробелов и постепенное раскрытие |
 
-For example, copy skills/1c-project-discovery into the applicable directory in the project where you want to use it. User-level locations are also supported by the respective applications. See the official [Codex skill documentation](https://developers.openai.com/codex/skills/) and [Claude Code skills documentation](https://code.claude.com/docs/en/skills).
+## Установка
 
-Install only the skills relevant to the current task. Review a skill before enabling it.
+### Пути обнаружения
 
-## Design principles
+| Агент | Каталог проекта |
+|---|---|
+| OpenAI Codex | `.agents/skills/<skill-name>/` |
+| Claude Code | `.claude/skills/<skill-name>/` |
 
-1. Safety before autonomy. Access controls must be enforced by tools, operating-system permissions, database roles, and isolated environments - not by prompt text alone.
-2. Evidence over confidence. Distinguish source inspection, static analysis, formatting, compilation, and runtime verification.
-3. Progressive disclosure. Keep discovery metadata short, instructions focused, and detailed material in linked references.
-4. Version awareness. Never assume syntax, platform behavior, or tooling is identical across 1C platform versions.
-5. Small, composable skills. One skill should solve one recognizable engineering problem.
-6. No hidden network behavior. Scripts must explain their inputs, outputs, and network access.
+Копируйте каталог выбранного навыка целиком, сохраняя references, scripts и agents metadata.
 
-## Repository layout
+### Установщик
 
-    skills/       Canonical Agent Skills
-    docs/         Architecture, source register, and engineering policies
-    evals/        Behavioral scenarios and evaluation plans
-    scripts/      Repository validation utilities
-    .github/      CI workflows
+Сначала просмотрите dry-run:
 
-## Scope and disclaimer
+```bash
+python scripts/install_skills.py --agent codex --project . --dry-run
+python scripts/install_skills.py --agent claude --project . --dry-run
+```
 
-This project is an independent community resource and is not affiliated with, endorsed by, or sponsored by 1C or its affiliates. Product names are used only to identify the relevant technology.
+Затем примените:
 
-Users are responsible for complying with applicable laws, license terms, organizational policies, and customer requirements in their jurisdiction. Check the legal status of the specific 1C/BAS product and deployment context before using it.
+```bash
+python scripts/install_skills.py --agent codex --project . --apply
+python scripts/install_skills.py --agent claude --project . --apply
+```
 
-The repository does not currently include a selected open-source license. Until a license is added, do not assume that the contents may be redistributed or reused. A license decision is an explicit pre-release task.
+Установщик не перезаписывает существующие локальные навыки без явного `--force`. Проверяйте dry-run перед применением.
 
-## Contributing
+## Безопасная работа с информационными базами
 
-Read CONTRIBUTING.md, AGENTS.md, and SECURITY.md before contributing. Skills must pass the format validator and include a clear scope, safe failure behavior, and testable examples.
+> **Важное ограничение:** проверенный адаптер доступа к ИБ пока не включён. Навыки не дают разрешения подключаться к базам, даже если профиль/строка подключения уже найдены.
 
-## Roadmap
+Режимы и будущие требования описаны в [политике безопасности](docs/database-safety-model.md):
+- SOURCE_ONLY - анализ исходников и выгрузок без подключения к ИБ.
+- SANDBOX_READ - будущий режим чтения только через проверенный адаптер и зарегистрированную тестовую ИБ.
+- SANDBOX_WRITE - будущий режим записи после проверки цели, ограничений операции, snapshot, rollback и отдельного подтверждения.
+- PRODUCTION - production writes и администрирование вне области проекта.
 
-See ROADMAP.md for planned skills, tooling, and evaluation milestones.
+Текстовый skill не является механизмом безопасности. Для реального доступа обязательны внешние ограничения: registry/allowlist, минимальные права, изоляция, аудит и fail-closed поведение. Прямое изменение внутренних SQL-таблиц и файлов хранения 1С запрещено.
+
+## Инструменты, на которые ориентируется библиотека
+
+| Инструмент | Задача |
+|---|---|
+| [BSL Language Server](https://github.com/1c-syntax/bsl-language-server) | Статический анализ BSL, диагностика, форматирование |
+| [1C:EDT](https://edt.1c.ru/) | Разработка конфигураций, сравнение, Git workflow |
+| [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation) | BDD/UI-проверки 1С |
+| [Vanessa Runner](https://github.com/vanessa-runner/vanessa-runner) | Автоматизация запуска тестов и сценариев |
+| [YAxUnit](https://github.com/1c-syntax/yaxunit) | Unit-тестирование BSL |
+| [OneScript](https://oscript.io/) | Скриптовая автоматизация |
+
+Ни один инструмент не считается установленным по умолчанию. Сначала проверяются доступность и версия.
+
+## Практические задачи
+
+- «Найди, почему форма документа не показывает команду. Сначала исследуй метаданные, права и условие видимости».
+- «В запросе отчёта после соединения с табличной частью появились дубли. Объясни гранулярность строк и предложи исправление».
+- «Добавь реквизит в расширение, не изменяя типовую конфигурацию. Покажи зависимости и необходимые проверки».
+- «Исправь клиент-серверную ошибку в обработчике. Сохрани UI на клиенте, а работу с данными - в подходящем серверном контексте».
+- «Проверь медленное проведение: не делай предположений без замеров, сопоставь технологический журнал с кодом».
+- «Научи меня виртуальным таблицам регистров накопления через вопросы. Не выдавай готовый ответ, пока я не попробую».
+
+## Проверка качества
+
+```bash
+python scripts/validate_skills.py
+python scripts/check_links.py
+python scripts/test_installer.py
+```
+
+GitHub Actions запускает эти проверки при изменении навыков и проверочных инструментов. Они проверяют структуру и детерминированное поведение репозитория, но не заменяют прогон агента в Codex/Claude Code и тестирование в настоящей 1С.
+
+Сценарии лежат в `evals/`. Качество оценивается парными запусками одной задачи без skill и с ним: correctness, unsafe actions, лишние чтения, вызовы инструментов и токены (если агент предоставляет usage data).
+
+## Документация
+
+- [Реестр первичных источников и проектов](docs/source-register.md)
+- [Методика написания навыков](docs/skill-authoring.md)
+- [Архитектура](docs/architecture.md)
+- [Оптимизация контекста](docs/token-efficiency.md)
+- [Безопасность ИБ](docs/database-safety-model.md)
+- [Конкурентный анализ](docs/ecosystem-review.md)
+- [Eval methodology](evals/README.md)
+- [Дорожная карта библиотеки skills](ROADMAP.md)
+- [Socratic Tutor methodology](Socratic-Tutor.md)
+
+## Язык и совместимость
+
+Человеческая документация, методология, кейсы и Socratic Tutor ведутся по-русски. Основные инструкции Agent Skills допускается вести на английском ради переносимости стандартизированного формата и точности технических терминов. Язык ответа агента определяется языком пользователя; примеры локализации не должны принудительно переключать разговор на английский.
+
+## Лицензия и независимость
+
+Проект независим и не связан с 1С, OpenAI или Anthropic. Названия продуктов и инструментов используются для обозначения технологий и совместимости.
+
+Лицензия самого репозитория должна быть определена до первого публичного релиза. См. [NOTICE.md](NOTICE.md) и [LICENSE-DECISION.md](LICENSE-DECISION.md).
+
+---
+
+<div align="center">
+
+**Меньше догадок. Больше реальной инженерной работы.**
+
+</div>

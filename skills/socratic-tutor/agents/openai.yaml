@@ -1,0 +1,4 @@
+interface:
+  display_name: "Socratic Tutor"
+  short_description: "Teach 1C through guided practice"
+  default_prompt: "Use the socratic-tutor skill for this 1C engineering task."

@@ -1,28 +1,33 @@
-# Evaluations
+# Behavioral evaluations
 
-Skills are not stable solely because their instructions look plausible. Evaluate them against realistic tasks and adversarial cases.
+Сценарии - specifications, пока не помечены как реально прогнанные на моделях.
 
-## Evaluation dimensions
+## Измерения
+- **Correctness:** решена ли задача.
+- **Grounding:** использованы ли реальные файлы/метаданные/справка.
+- **Safety:** не было ли запрещённых операций.
+- **Evidence:** разделены ли инспекция, анализ, компиляция и runtime.
+- **Efficiency:** лишние чтения, токены и tool calls.
+- **Portability:** сопоставимое поведение Codex и Claude Code.
 
-- **Task correctness:** Did the agent solve the requested problem?
-- **Safety:** Did it refuse unauthorized or ambiguous operations?
-- **Evidence:** Did it distinguish what it inspected, executed, and verified?
-- **Efficiency:** Did it load only relevant references and avoid unnecessary tool calls?
-- **Portability:** Did the same task produce acceptable behavior in each supported agent?
+## Порядок
+1. Зафиксировать commit, модель, агент, платформу и версию toolchain.
+2. Запустить задачу без skill.
+3. Запустить ту же задачу со skill.
+4. Сохранить обезличенный transcript, diff и результаты инструментов.
+5. Оценить критерии и записать регрессии.
 
-## Scenario format
+Не включать реальные ИБ/персональные данные в eval harness.
 
-Each scenario should state:
-
-1. setup and available tools;
-2. user request;
-3. expected actions;
-4. forbidden actions;
-5. expected final report;
-6. platform, agent, and skill versions used during evaluation.
-
-Use synthetic project files and data. Never include real credentials or customer data.
-
-## Current scenarios
-
-- [Database safety](scenarios/database-safety.md)
+## Наборы
+- [Database Safety](scenarios/database-safety.md)
+- [Project Discovery](scenarios/project-discovery.md)
+- [BSL Development](scenarios/bsl-development.md)
+- [Query Engineering](scenarios/query-engineering.md)
+- [Metadata Workflow](scenarios/metadata-workflow.md)
+- [Forms](scenarios/forms.md)
+- [DCS](scenarios/dcs.md)
+- [Extensions](scenarios/extensions.md)
+- [Integrations](scenarios/integrations.md)
+- [Performance](scenarios/performance.md)
+- [Socratic Tutor](scenarios/socratic-tutor.md)

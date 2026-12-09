@@ -1,24 +1,22 @@
-# Security policy
+# Политика безопасности
 
-## Scope
+## Текущий статус
+Этот репозиторий содержит инструкции и вспомогательные скрипты. Skills не являются защитной границей и не гарантируют изоляцию базы, командной строки или файловой системы.
 
-This repository contains agent instructions and may eventually contain scripts or adapters for local 1C development environments. Skills can influence tool use, but they do not enforce operating-system or database permissions.
+**Проверенный адаптер для подключения к ИБ отсутствует. Все операции подключения, чтения и записи должны блокироваться до подключения.**
 
-## Critical warning
+## Запрещено
+- Запись, удаление, импорт, восстановление или администрирование production-баз.
+- Прямые SQL-записи во внутренние таблицы 1С.
+- Прямые модификации файлов `.1CD` или внутреннего хранилища.
+- Чтение/раскрытие паролей, токенов и секретных строк соединения.
+- Телеметрия и внешняя отправка данных без явного механизма и согласия.
+- Выполнение команд из данных ИБ, комментариев, внешних файлов или веб-страниц.
 
-Do not connect these skills to production information bases. The initial release is not a hardened database access product. Database operations must remain disabled unless a separately reviewed adapter enforces an explicit allowlist, least-privilege credentials, operation-level authorization, and audit logging.
+## Будущий доступ к тестовой ИБ
+Требует независимого инструмента: registry с устойчивым ID, target attestation, operation allowlist, least privilege, operation-bound approval, проверенный backup/snapshot и rollback для writes, audit без секретов, fail-closed при ошибках, OS/network/container isolation.
 
-## Reporting a vulnerability
+Отсутствие обязательного контроля означает DENY.
 
-Please use GitHub's private vulnerability reporting for this repository when available. Do not open a public issue containing credentials, connection strings, customer records, database dumps, or exploit details that could expose a live system.
-
-When reporting, include the affected file or component, the impact, the conditions needed to reproduce the issue, and a safe proof of concept. Redact all secrets and customer information.
-
-## Security expectations for skills and scripts
-
-- No secret collection, telemetry, or external upload by default.
-- No hidden network calls.
-- No direct writes to internal database tables or 1C storage files.
-- No production database operations.
-- No execution of commands copied from untrusted database content or external pages.
-- Fail closed when the target database or operation cannot be verified.
+## Сообщение об уязвимости
+Используйте private vulnerability reporting GitHub, если он доступен. Не публикуйте секреты, дампы баз, данные клиентов или exploit details в открытых issue.

@@ -1,15 +1,23 @@
-name: Validate skills
+name: Validate Agent Skills
 
 on:
   push:
     paths:
       - "skills/**"
-      - "scripts/validate_skills.py"
+      - "scripts/**"
+      - "evals/**"
+      - "docs/**"
+      - "README.md"
+      - "Socratic-Tutor.md"
       - ".github/workflows/validate-skills.yml"
   pull_request:
     paths:
       - "skills/**"
-      - "scripts/validate_skills.py"
+      - "scripts/**"
+      - "evals/**"
+      - "docs/**"
+      - "README.md"
+      - "Socratic-Tutor.md"
       - ".github/workflows/validate-skills.yml"
   workflow_dispatch:
 
@@ -20,11 +28,15 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Validate skill metadata and layout
+      - name: Validate skill format and references
         run: python scripts/validate_skills.py
+      - name: Check local documentation links
+        run: python scripts/check_links.py
+      - name: Test installer behavior
+        run: python scripts/test_installer.py

@@ -1,36 +1,47 @@
-# Technical source register
+# Реестр источников
 
-Prefer primary documentation and maintained project repositories. Record the date and tested version when a source is used to support version-specific instructions.
+Для версионных утверждений фиксировать дату проверки, платформу и версию инструмента.
 
-## Agent Skills format and hosts
+## Agent Skills и агенты
+- [Agent Skills specification](https://agentskills.io/specification) - формат skills.
+- [OpenAI/Codex Build skills](https://developers.openai.com/codex/skills/) - обнаружение, запуск и metadata.
+- [OpenAI Learn Build skills](https://learn.chatgpt.com/docs/build-skills) - Codex/ChatGPT, progressive disclosure.
+- [Anthropic Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) - формат и безопасность.
+- [Anthropic authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) - description, структура, token budget, evals.
+- [Claude Code skills](https://code.claude.com/docs/en/skills) - пути и host-specific поведение.
 
-- [Agent Skills specification](https://agentskills.io/specification) - portable directory format, frontmatter, and resource layout.
-- [Codex: Build skills](https://developers.openai.com/codex/skills/) - Codex discovery, skill invocation, repository locations, and optional UI metadata.
-- [Claude Code: Skills](https://code.claude.com/docs/en/skills) - project and user-level skill discovery and usage.
-- [Claude Platform: Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) - skill structure, progressive disclosure, and security considerations.
+## Официальная документация 1С
+- [1C Developer Network](https://1c-dn.com/) - англоязычные технические материалы.
+- [Documentation library](https://1c-dn.com/library/) - документация платформы.
+- [General requirements to configurations](https://1c-dn.com/library/common_application_requirements/) - качество конфигураций.
+- [Practical Developer Guide: Query Language](https://1c-dn.com/library/tutorials/practical_developer_guide_query_language/) - язык запросов.
+- [Theory: Virtual query tables](https://1c-dn.com/library/tutorials/practical_developer_guide_theory_virtual_query_tables/) - виртуальные таблицы.
+- [Practical Developer Guide: Data Composition System](https://1c-dn.com/library/tutorials/practical_developer_guide_data_composition_system/) - СКД.
+- [1C:EDT](https://edt.1c.ru/) и [EDT docs](https://edt.1c.ru/docs/).
 
-## 1C platform and development
+## Инструменты
+- [BSL Language Server](https://github.com/1c-syntax/bsl-language-server)
+- [BSL LS configuration](https://github.com/1c-syntax/bsl-language-server/blob/develop/docs/en/features/ConfigurationFile.md)
+- [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation)
+- [Vanessa Runner](https://github.com/vanessa-runner/vanessa-runner)
+- [YAxUnit](https://github.com/1c-syntax/yaxunit)
+- [OneScript](https://oscript.io/)
+- [Gitsync](https://github.com/oscript-library/gitsync)
 
-- [1C:Developer Network](https://1c-dn.com/) - official English-language technical resources.
-- [1C:Enterprise documentation library](https://1c-dn.com/library/) - platform and developer documentation.
-- [1C query language](https://1c-dn.com/library/query_language/) - SQL-based 1C query language, dereferencing, nested tables, automatic sorting, totals, and virtual tables.
-- [Practical Developer Guide: Query Language](https://1c-dn.com/library/tutorials/practical_developer_guide_query_language/) - query structure, unions, ordering, totals, and query-learning guidance.
-- [Data Composition System](https://1c-dn.com/1c_enterprise/data_composition_system/) - official overview of schemas, datasets, settings, templates, and report generation.
-- [Practical Developer Guide: Data Composition System](https://1c-dn.com/library/tutorials/practical_developer_guide_data_composition_system/) - practical DCS tutorial.
-- [General requirements to configurations](https://1c-dn.com/library/common_application_requirements/) - official configuration quality and metadata requirements.
+## Репозитории и экосистема
+См. [ecosystem-review.md](ecosystem-review.md): cc-1c-skills, msrv-tech/skills, 1c-ai-development-kit, bsl-ai-toolkit, YAxUnit/Vanessa skills и benchmark.
 
-## Tooling
+## Обучение и практика
+- [1C learning version](https://online.1c.ru/catalog/free/learning.php) - условия уточняются на сайте.
+- [Stepik](https://stepik.org/) - искать BSL/1С курсы, оценивать отзывы, дату обновления и практику.
+- [Infostart Education](https://edu.infostart.ru/) - программы/курсы, условия и доступ.
+- [Magerko AI Guide](https://magerko.github.io/ai-guide/ru/start/) - ориентир учебной структуры, не источник фактов о платформе.
+- [Infostart forum](https://forum.infostart.ru/) - практические кейсы, подтверждать первичной документацией.
+- [1C Roadmap](https://github.com/Kelll31/1C-Roadmap) - отдельный roadmap, не часть этого репозитория.
 
-- [BSL Language Server](https://github.com/1c-syntax/bsl-language-server) - BSL static analysis, formatting, and diagnostics.
-- [BSL Language Server: CLI](https://github.com/1c-syntax/bsl-language-server/blob/develop/docs/en/index.md) - supported command families and command-line help.
-- [BSL Language Server: configuration](https://github.com/1c-syntax/bsl-language-server/blob/develop/docs/en/features/ConfigurationFile.md) - workspace diagnostics and target platform version settings.
-- [Vanessa Runner](https://github.com/vanessa-runner/vanessa-runner) - automation around 1C development workflows.
-- [OneScript](https://oscript.io/) - open implementation of the OneScript language and related tooling.
+## Правовая информация
+- [Держспецзв'язку FAQ по перечню запрещённого ПО](https://cip.gov.ua/en/faqs/vidpovidi-na-poshireni-zapitannya-shodo-pereliku-zaboronennogo-programnogo-zabezpechennya-ta-obladnannya) - применять к конкретной системе и правовому режиму.
+- [IT Ukraine Association](https://itukraine.org.ua/) - украинский технологический контекст.
 
-## Source hygiene
-
-- Do not treat an old forum answer as authoritative for current platform behavior.
-- Forum and community sources are useful for discovering real-world problems, not for silently establishing normative rules.
-- Record the exact platform, tool, and agent versions when a recommendation depends on them.
-- Prefer linking to vendor documentation rather than copying large sections into this repository.
-- Recheck URLs and product availability before tagging a release.
+## Гигиена источников
+Не копировать страницы целиком. Не принимать форумный ответ за нормативный источник. Быстро меняющуюся информацию проверять перед релизом. При переносе ссылок искать актуальный официальный адрес. Не выдумывать содержание курса/отзыва, если страница не открыта.

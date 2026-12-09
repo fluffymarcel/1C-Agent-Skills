@@ -1,0 +1,4 @@
+interface:
+  display_name: "1C Extension Engineering"
+  short_description: "Engineer 1C configuration extensions"
+  default_prompt: "Use the 1c-extension-engineering skill for this 1C engineering task."

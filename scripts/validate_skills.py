@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the minimal Agent Skills structure used by this repository.
-
-This intentionally avoids third-party YAML dependencies. It accepts the
-simple single-line name and description fields used by the current skills.
-"""
+"""Validate Agent Skills metadata, layout, references, and authoring constraints."""
 
 from __future__ import annotations
 
@@ -14,14 +10,44 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_ROOT = ROOT / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-FIELD_RE = {
-    "name": re.compile(r"^name:\s*(.+?)\s*$", re.MULTILINE),
-    "description": re.compile(r'^description:\s*"?(.+?)"?\s*$', re.MULTILINE),
-}
+REQUIRED = {"name", "description"}
 
 
-def fail(path: Path, message: str) -> None:
-    print(f"ERROR: {path.relative_to(ROOT)}: {message}")
+def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
+    if not text.startswith("---\n"):
+        raise ValueError("SKILL.md must start with YAML frontmatter")
+    end = text.find("\n---", 4)
+    if end < 0:
+        raise ValueError("YAML frontmatter has no closing delimiter")
+    raw = text[4:end]
+    body = text[end + 4:].lstrip("\n")
+    try:
+        import yaml
+        data = yaml.safe_load(raw)
+        if not isinstance(data, dict):
+            raise ValueError("frontmatter must be a YAML mapping")
+        return {str(k): str(v) for k, v in data.items()}, body
+    except ImportError:
+        values: dict[str, str] = {}
+        for line in raw.splitlines():
+            if not line.strip():
+                continue
+            if ":" not in line or line.startswith((" ", "\t")):
+                raise ValueError("fallback parser accepts only simple top-level fields; install PyYAML")
+            key, value = line.split(":", 1)
+            values[key.strip()] = value.strip().strip('"').strip("'")
+        return values, body
+
+
+def check_relative_links(skill_file: Path, body: str) -> list[str]:
+    errors: list[str] = []
+    for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", body):
+        if target.startswith(("https://", "http://", "mailto:", "#")):
+            continue
+        part = target.split("#", 1)[0]
+        if part and not (skill_file.parent / part).resolve().exists():
+            errors.append(f"broken relative link: {target}")
+    return errors
 
 
 def validate_skill(skill_dir: Path) -> list[str]:
@@ -29,72 +55,54 @@ def validate_skill(skill_dir: Path) -> list[str]:
     skill_file = skill_dir / "SKILL.md"
     if not skill_file.is_file():
         return ["missing SKILL.md"]
-
-    content = skill_file.read_text(encoding="utf-8")
-    if not content.startswith("---\n"):
-        return ["SKILL.md must start with YAML frontmatter"]
-
-    closing = content.find("\n---", 4)
-    if closing < 0:
-        return ["YAML frontmatter has no closing delimiter"]
-
-    frontmatter = content[4:closing]
-    body = content[closing + 4:].strip()
-    if not body:
+    try:
+        text = skill_file.read_text(encoding="utf-8")
+        data, body = parse_frontmatter(text)
+    except (UnicodeError, ValueError) as exc:
+        return [str(exc)]
+    missing = REQUIRED - set(data)
+    if missing:
+        errors.append("missing frontmatter field(s): " + ", ".join(sorted(missing)))
+    name, description = data.get("name", ""), data.get("description", "")
+    if len(name) > 64 or not NAME_RE.fullmatch(name):
+        errors.append("name must be <=64 chars, lowercase letters/numbers/hyphens")
+    if name != skill_dir.name:
+        errors.append(f"name '{name}' does not match directory '{skill_dir.name}'")
+    if not description:
+        errors.append("description must not be empty")
+    if len(description) > 1024 or "<" in description or ">" in description:
+        errors.append("description exceeds limits or contains XML delimiters")
+    lines = len(text.splitlines())
+    if lines > 500:
+        errors.append(f"SKILL.md has {lines} lines; move details to references")
+    if not body.strip():
         errors.append("skill body is empty")
-
-    values: dict[str, str] = {}
-    for field, pattern in FIELD_RE.items():
-        match = pattern.search(frontmatter)
-        if not match:
-            errors.append(f"missing required frontmatter field: {field}")
-        else:
-            values[field] = match.group(1).strip()
-
-    name = values.get("name", "")
-    description = values.get("description", "")
-
-    if name:
-        if len(name) > 64:
-            errors.append("name exceeds 64 characters")
-        if not NAME_RE.fullmatch(name):
-            errors.append("name must use lowercase letters, numbers, and single hyphens")
-        if name != skill_dir.name:
-            errors.append(f"name '{name}' does not match directory '{skill_dir.name}'")
-
-    if description:
-        if len(description) > 1024:
-            errors.append("description exceeds 1024 characters")
-        if "<" in description or ">" in description:
-            errors.append("description must not contain XML tag delimiters")
-
+    if not any(x in body for x in ("## Workflow", "## Lesson protocol")):
+        errors.append("missing recognizable workflow section")
+    errors.extend(check_relative_links(skill_file, body))
+    refs = skill_dir / "references"
+    if refs.exists() and not refs.is_dir():
+        errors.append("references must be a directory")
     return errors
 
 
 def main() -> int:
-    if not SKILLS_ROOT.is_dir():
-        print("ERROR: skills/ directory does not exist")
-        return 1
-
-    skill_dirs = sorted(path for path in SKILLS_ROOT.iterdir() if path.is_dir())
-    if not skill_dirs:
+    dirs = sorted(p for p in SKILLS_ROOT.iterdir() if p.is_dir() and not p.name.startswith("."))
+    if not dirs:
         print("ERROR: no skill directories found")
         return 1
-
-    failed = False
-    for skill_dir in skill_dirs:
-        errors = validate_skill(skill_dir)
+    bad = False
+    for folder in dirs:
+        errors = validate_skill(folder)
         if errors:
-            failed = True
+            bad = True
             for error in errors:
-                fail(skill_dir, error)
+                print(f"ERROR: {folder.relative_to(ROOT)}: {error}")
         else:
-            print(f"OK: {skill_dir.name}")
-
-    if failed:
+            print(f"OK: {folder.name}")
+    if bad:
         return 1
-
-    print(f"Validated {len(skill_dirs)} skill(s).")
+    print(f"Validated {len(dirs)} skill(s).")
     return 0
 
 

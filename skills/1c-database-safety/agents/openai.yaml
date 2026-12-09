@@ -1,0 +1,4 @@
+interface:
+  display_name: "1C Database Safety"
+  short_description: "Assess and block unsafe 1C database access"
+  default_prompt: "Use the 1c-database-safety skill for this 1C engineering task."

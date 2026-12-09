@@ -1,0 +1,4 @@
+interface:
+  display_name: "1C Metadata Workflow"
+  short_description: "Change and validate 1C metadata"
+  default_prompt: "Use the 1c-metadata-workflow skill for this 1C engineering task."
