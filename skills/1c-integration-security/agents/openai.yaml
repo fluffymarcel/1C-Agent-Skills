@@ -1,4 +1,0 @@
-interface:
-  display_name: "Интеграции и безопасность"
-  short_description: "Проверить API, роли, RLS и секреты"
-  default_prompt: "Проверь контракт интеграции, права, RLS, внешние данные и безопасные повторы. Не подключайся к production."

@@ -1,64 +1,42 @@
 # 1C Agent Skills
 
-Практические навыки для Codex, Claude Code и других агентов, работающих с 1С:Предприятие.
+Небольшая коллекция практических Agent Skills для работы с 1С:Предприятие в Codex, Claude Code и других совместимых агентах.
 
-[Русский](README.md) · [Українська](README.uk.md) · [English](README.en.md)
+[🇷🇺 Русский](README.md) · [🇺🇦 Українська](README.uk.md) · [🇬🇧 English](README.en.md)
 
 ## Навыки
 
-| Навык | Для какой задачи |
+| Навык | Назначение |
 |---|---|
-| [Исследование проекта](skills/1c-project-discovery/SKILL.md) | Формат, версии, структура и доступные инструменты |
-| [Разработка BSL](skills/1c-bsl-development/SKILL.md) | Поиск, изменение и проверка BSL-модуля |
-| [Запросы и регистры](skills/1c-query-registers/SKILL.md) | Запросы, виртуальные таблицы, остатки, обороты и движения |
-| [Метаданные, формы и расширения](skills/1c-configuration-engineering/SKILL.md) | Изменение объектов конфигурации, форм, СКД и расширений |
-| [Интеграции и доступ](skills/1c-integration-security/SKILL.md) | HTTP/OData, контракты, роли, RLS и секреты |
-| [Проверка и диагностика](skills/1c-testing-diagnostics/SKILL.md) | BSL LS, YAxUnit, Vanessa, сборка и диагностика |
-| [Обновления](skills/1c-upgrade-migration/SKILL.md) | Обновление платформы/конфигурации и миграция данных |
-| [Socratic Tutor](skills/socratic-tutor/SKILL.md) | Обучение по запросу пользователя |
+| [Исследование проекта](skills/1c-project-discovery/SKILL.md) | Разобраться в чужой конфигурации и её структуре |
+| [Разработка BSL](skills/1c-bsl-development/SKILL.md) | Писать и изменять модули BSL |
+| [Инженерия запросов](skills/1c-query-engineering/SKILL.md) | Проектировать и исправлять запросы 1С |
+| [Метаданные](skills/1c-metadata-engineering/SKILL.md) | Создавать и изменять объекты конфигурации |
+| [Управляемые формы](skills/1c-managed-forms/SKILL.md) | Работать с формами, командами и событиями |
+| [СКД и отчёты](skills/1c-dcs-reporting/SKILL.md) | Разрабатывать схемы компоновки данных |
+| [Документы и регистры](skills/1c-register-engineering/SKILL.md) | Проводить документы, формировать движения и считать остатки |
+| [Расширения](skills/1c-extension-engineering/SKILL.md) | Изменять типовое решение через расширения |
+| [Интеграции](skills/1c-integration-engineering/SKILL.md) | Создавать обмены и HTTP-интеграции |
+| [Права и безопасность](skills/1c-security-access/SKILL.md) | Роли, права, RLS и привилегированный режим |
+| [Производительность](skills/1c-performance-diagnostics/SKILL.md) | Искать причины медленной работы и блокировок |
+| [Тестирование](skills/1c-validation-testing/SKILL.md) | BSL LS, YAxUnit, Vanessa и проверка сборки |
+| [Аудит проекта](skills/1c-project-audit/SKILL.md) | Находить дефекты и технические риски |
+| [Обновления и миграции](skills/1c-upgrade-migration/SKILL.md) | Планировать обновления и миграции |
+| [Архитектура](skills/1c-architecture-design/SKILL.md) | Проектировать подсистемы и границы ответственности |
+| [Инструменты разработки](skills/1c-toolchain-engineering/SKILL.md) | Работать с EDT, Конфигуратором и инструментами сообщества |
+| [Socratic Tutor](skills/socratic-tutor/SKILL.md) | Учиться разработке 1С через практические задачи |
 
-## Установка
+## Использование
 
-Сначала покажите план:
+Скопируйте нужную папку навыка в каталог проекта:
 
-```bash
-python scripts/install_skills.py --agent codex --project . --dry-run
-```
+- Codex: `.agents/skills/`
+- Claude Code: `.claude/skills/`
 
-Установить все навыки:
+Например, для навыка BSL итоговый путь будет `.agents/skills/1c-bsl-development/SKILL.md`.
 
-```bash
-python scripts/install_skills.py --agent codex --project . --apply
-```
+Каждый навык автономен. Необязательно устанавливать коллекцию целиком.
 
-Для Claude Code укажите `claude` вместо `codex`. Для выбранных навыков добавьте `--skill 1c-bsl-development`; параметр можно повторять. Существующие каталоги не перезаписываются без `--force`.
+## Принцип
 
-## Инструменты
-
-Репозиторий содержит инструкции, а не MCP-сервер или runtime 1С. Навыки используют только инструменты, найденные в проекте или настроенные пользователем:
-
-- [BSL Language Server](https://github.com/1c-syntax/bsl-language-server)
-- [YAxUnit](https://github.com/bia-technologies/yaxunit)
-- [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation) и [Vanessa Runner](https://github.com/vanessa-runner/vanessa-runner)
-- [1C:EDT](https://edt.1c.ru/) и Конфигуратор
-- [OneScript](https://oscript.io/) и [Gitsync](https://github.com/oscript-library/gitsync)
-
-Навыки не подключаются к информационной базе самостоятельно. Runtime-проверки допустимы только в изолированной тестовой среде, явно указанной пользователем.
-
-## Материалы
-
-[Практические туториалы](tutorials/README.md) · [Обзор изученных внешних проектов](docs/research.md)
-
-## Проверки
-
-Запустить локально:
-
-```bash
-python scripts/validate_skills.py
-python scripts/check_links.py
-python scripts/test_installer.py
-```
-
-CI выполняет те же проверки на Ubuntu и Windows. Они проверяют формат навыков, локальные ссылки и установщик, но не доказывают корректность кода на платформе 1С и не оценивают качество ответов моделей.
-
-В репозитории 8 навыков. Навыки и туториалы написаны на русском; переведены только README. Лицензия ещё не выбрана: [LICENSE-DECISION.md](LICENSE-DECISION.md).
+Только Markdown-навыки. Без обязательных MCP-серверов, собственных рантаймов, установщиков и дополнительных зависимостей. Навык подсказывает агенту рабочий порядок, но не притворяется инструментом, которого нет в проекте.

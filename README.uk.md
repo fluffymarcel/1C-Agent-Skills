@@ -1,44 +1,40 @@
 # 1C Agent Skills
 
-Практичні навички для Codex, Claude Code та інших агентів, які працюють з 1С:Підприємство.
+Невелика колекція практичних Agent Skills для роботи з 1С:Підприємство в Codex, Claude Code та інших сумісних агентах.
 
-[Русский](README.md) · [Українська](README.uk.md) · [English](README.en.md)
+[🇷🇺 Русский](README.md) · [🇺🇦 Українська](README.uk.md) · [🇬🇧 English](README.en.md)
 
 ## Навички
 
-| Навичка | Для чого |
+| Навичка | Призначення |
 |---|---|
-| [Дослідження проєкту](skills/1c-project-discovery/SKILL.md) | Формат, версії, структура та доступні інструменти |
-| [Розробка BSL](skills/1c-bsl-development/SKILL.md) | Пошук, зміна й перевірка BSL-модуля |
-| [Запити та регістри](skills/1c-query-registers/SKILL.md) | Запити, віртуальні таблиці, залишки, обороти й рухи |
-| [Метадані, форми та розширення](skills/1c-configuration-engineering/SKILL.md) | Зміна об'єктів конфігурації, форм, СКД і розширень |
-| [Інтеграції та доступ](skills/1c-integration-security/SKILL.md) | HTTP/OData, контракти, ролі, RLS і секрети |
-| [Перевірка та діагностика](skills/1c-testing-diagnostics/SKILL.md) | BSL LS, YAxUnit, Vanessa, збірка та діагностика |
-| [Оновлення](skills/1c-upgrade-migration/SKILL.md) | Оновлення платформи/конфігурації та міграція даних |
-| [Socratic Tutor](skills/socratic-tutor/SKILL.md) | Навчання на прохання користувача |
+| [Дослідження проєкту](skills/1c-project-discovery/SKILL.md) | Розібратися в конфігурації та її структурі |
+| [Розробка BSL](skills/1c-bsl-development/SKILL.md) | Писати й змінювати модулі BSL |
+| [Запити](skills/1c-query-engineering/SKILL.md) | Проєктувати та виправляти запити 1С |
+| [Метадані](skills/1c-metadata-engineering/SKILL.md) | Створювати й змінювати об'єкти конфігурації |
+| [Керовані форми](skills/1c-managed-forms/SKILL.md) | Працювати з формами, командами та подіями |
+| [СКД і звіти](skills/1c-dcs-reporting/SKILL.md) | Розробляти схеми компонування даних |
+| [Документи та регістри](skills/1c-register-engineering/SKILL.md) | Проведення документів, рухи та залишки |
+| [Розширення](skills/1c-extension-engineering/SKILL.md) | Змінювати типове рішення через розширення |
+| [Інтеграції](skills/1c-integration-engineering/SKILL.md) | Обміни та HTTP-інтеграції |
+| [Права й безпека](skills/1c-security-access/SKILL.md) | Ролі, права, RLS і привілейований режим |
+| [Продуктивність](skills/1c-performance-diagnostics/SKILL.md) | Діагностика повільної роботи та блокувань |
+| [Тестування](skills/1c-validation-testing/SKILL.md) | BSL LS, YAxUnit, Vanessa та збірка |
+| [Аудит проєкту](skills/1c-project-audit/SKILL.md) | Пошук дефектів і технічних ризиків |
+| [Оновлення й міграції](skills/1c-upgrade-migration/SKILL.md) | Планування оновлень і міграцій |
+| [Архітектура](skills/1c-architecture-design/SKILL.md) | Проєктування підсистем і відповідальності |
+| [Інструменти розробки](skills/1c-toolchain-engineering/SKILL.md) | EDT, Конфігуратор та інструменти спільноти |
+| [Socratic Tutor](skills/socratic-tutor/SKILL.md) | Навчання розробці 1С на практичних задачах |
 
-## Встановлення
+## Використання
 
-Перегляньте план:
+Скопіюйте потрібну папку навички до каталогу проєкту:
 
-```bash
-python scripts/install_skills.py --agent codex --project . --dry-run
-```
+- Codex: `.agents/skills/`
+- Claude Code: `.claude/skills/`
 
-Встановити всі навички:
+Кожна навичка автономна. Не потрібно встановлювати всю колекцію.
 
-```bash
-python scripts/install_skills.py --agent codex --project . --apply
-```
+## Принцип
 
-Для Claude Code використайте `--agent claude`. Щоб вибрати навички, додайте `--skill 1c-bsl-development`; параметр можна повторювати. Наявні каталоги не перезаписуються без `--force`.
-
-## Межі
-
-Цей репозиторій містить інструкції, а не власний MCP-сервер чи runtime 1С. Навички використовують лише інструменти, знайдені в проєкті або налаштовані користувачем. Автоматичного підключення до інформаційної бази немає; runtime-тести дозволені лише в окремій тестовій базі, визначеній користувачем.
-
-[Практичні туторіали](tutorials/README.md) · [Огляд досліджених проєктів](docs/research.md)
-
-CI перевіряє формат, посилання та інсталятор. Він не доводить працездатність коду на платформі 1С або якість відповідей моделей.
-
-У репозиторії 8 навичок. Навички й туторіали написані російською; перекладені лише README. Ліцензію ще не обрано: [LICENSE-DECISION.md](LICENSE-DECISION.md).
+Лише Markdown-навички. Без обов'язкових MCP-серверів, власних runtime, інсталяторів та додаткових залежностей.

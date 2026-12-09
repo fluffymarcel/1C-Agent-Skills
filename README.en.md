@@ -1,44 +1,40 @@
 # 1C Agent Skills
 
-Practical skills for Codex, Claude Code, and other agents working with 1C:Enterprise.
+A small collection of practical Agent Skills for 1C:Enterprise development with Codex, Claude Code, and other compatible agents.
 
-[Русский](README.md) · [Українська](README.uk.md) · [English](README.en.md)
+[🇷🇺 Русский](README.md) · [🇺🇦 Українська](README.uk.md) · [🇬🇧 English](README.en.md)
 
 ## Skills
 
 | Skill | Purpose |
 |---|---|
-| [Project discovery](skills/1c-project-discovery/SKILL.md) | Identify project format, versions, structure, and available tools |
-| [BSL development](skills/1c-bsl-development/SKILL.md) | Locate, change, and verify a BSL module |
-| [Queries and registers](skills/1c-query-registers/SKILL.md) | Queries, virtual tables, balances, turnovers, and movements |
-| [Metadata, forms, extensions](skills/1c-configuration-engineering/SKILL.md) | Change configuration objects, forms, DCS, and extensions |
-| [Integrations and access](skills/1c-integration-security/SKILL.md) | HTTP/OData, contracts, roles, RLS, and secrets |
-| [Testing and diagnostics](skills/1c-testing-diagnostics/SKILL.md) | BSL LS, YAxUnit, Vanessa, builds, and troubleshooting |
-| [Upgrades](skills/1c-upgrade-migration/SKILL.md) | Platform/configuration upgrades and data migration |
-| [Socratic Tutor](skills/socratic-tutor/SKILL.md) | Learning on request |
+| [Project discovery](skills/1c-project-discovery/SKILL.md) | Understand an existing 1C configuration |
+| [BSL development](skills/1c-bsl-development/SKILL.md) | Write and modify BSL modules |
+| [Query engineering](skills/1c-query-engineering/SKILL.md) | Design and debug 1C queries |
+| [Metadata engineering](skills/1c-metadata-engineering/SKILL.md) | Create and modify configuration objects |
+| [Managed forms](skills/1c-managed-forms/SKILL.md) | Work with forms, commands, and events |
+| [DCS reporting](skills/1c-dcs-reporting/SKILL.md) | Build Data Composition System reports |
+| [Documents and registers](skills/1c-register-engineering/SKILL.md) | Posting, movements, and balances |
+| [Extensions](skills/1c-extension-engineering/SKILL.md) | Customize standard configurations through extensions |
+| [Integrations](skills/1c-integration-engineering/SKILL.md) | Build data exchange and HTTP integrations |
+| [Access and security](skills/1c-security-access/SKILL.md) | Roles, permissions, RLS, and privileged mode |
+| [Performance](skills/1c-performance-diagnostics/SKILL.md) | Diagnose slow operations and locks |
+| [Testing](skills/1c-validation-testing/SKILL.md) | BSL LS, YAxUnit, Vanessa, and builds |
+| [Project audit](skills/1c-project-audit/SKILL.md) | Find defects and technical risks |
+| [Upgrades and migrations](skills/1c-upgrade-migration/SKILL.md) | Plan platform upgrades and migrations |
+| [Architecture](skills/1c-architecture-design/SKILL.md) | Design subsystems and boundaries |
+| [Development tools](skills/1c-toolchain-engineering/SKILL.md) | EDT, Designer, and community tools |
+| [Socratic Tutor](skills/socratic-tutor/SKILL.md) | Learn 1C development through practical tasks |
 
-## Installation
+## Usage
 
-Preview the installation plan:
+Copy the skill folder you need into your project:
 
-```bash
-python scripts/install_skills.py --agent codex --project . --dry-run
-```
+- Codex: `.agents/skills/`
+- Claude Code: `.claude/skills/`
 
-Install all skills:
+Each skill is standalone. You do not need to install the whole collection.
 
-```bash
-python scripts/install_skills.py --agent codex --project . --apply
-```
+## Approach
 
-Use `--agent claude` for Claude Code. Add `--skill 1c-bsl-development` to select skills; repeat the option for multiple skills. Existing directories are preserved unless `--force` is supplied.
-
-## Scope
-
-This repository contains instructions, not an MCP server or a 1C runtime. Skills use only tools found in the project or configured by the user. They do not connect to an infobase automatically. Runtime checks require a user-designated isolated test environment.
-
-See [practical tutorials](tutorials/README.md) and the [review of inspected projects](docs/research.md).
-
-CI checks skill format, local links, and the installer. It does not prove 1C runtime correctness or model performance.
-
-The repository contains 8 skills. Skill and tutorial content is in Russian; only the README files are translated. The repository license has not yet been selected: [LICENSE-DECISION.md](LICENSE-DECISION.md).
+Markdown skills only. No required MCP servers, custom runtimes, installers, or extra dependencies.
