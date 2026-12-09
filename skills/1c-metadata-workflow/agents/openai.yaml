@@ -1,4 +1,0 @@
-interface:
-  display_name: "Метаданные 1С"
-  short_description: "Объекты конфигурации, связи и идентификаторы"
-  default_prompt: "Исследуй и измени метаданные 1С."

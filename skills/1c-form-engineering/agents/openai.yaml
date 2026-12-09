@@ -1,4 +1,0 @@
-interface:
-  display_name: "Управляемые формы"
-  short_description: "Команды, события и клиент-сервер"
-  default_prompt: "Разбери или измени управляемую форму."

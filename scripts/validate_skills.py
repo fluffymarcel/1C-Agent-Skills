@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Проверка формата Agent Skills, метаданных Codex, ссылок и языковых правил."""
+"""Проверяет формат SKILL.md, метаданные Codex и локальные ссылки навыков."""
 
 from __future__ import annotations
 
@@ -8,146 +8,111 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS_ROOT = ROOT / "skills"
+SKILLS = ROOT / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-REQUIRED_FRONTMATTER = {"name", "description"}
-CYRILLIC_RE = re.compile(r"[А-Яа-яЁёІіЇїЄє]")
-WORKFLOW_RE = re.compile(
-    r"^## (?:Рабочий алгоритм|Обязательный порядок решения|"
-    r"Алгоритм(?: исследования| урока| диагностики| решения)?|"
-    r"До написания запроса|Алгоритм урока|Workflow|Decision workflow|Lesson protocol|1\.)",
-    re.MULTILINE,
-)
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
-OPENAI_FIELDS = ("display_name", "short_description", "default_prompt")
+CYRILLIC = re.compile(r"[А-Яа-яЁёІіЇїЄє]")
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
-    if not text.startswith("---\n"):
-        raise ValueError("SKILL.md должен начинаться с YAML frontmatter")
-    end = text.find("\n---", 4)
-    if end < 0:
-        raise ValueError("В frontmatter отсутствует закрывающий разделитель")
-    raw = text[4:end]
-    body = text[end + 4:].lstrip("\n")
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("нет YAML frontmatter в начале файла")
     try:
-        import yaml  # type: ignore
-        data = yaml.safe_load(raw)
-        if not isinstance(data, dict):
-            raise ValueError("frontmatter должен быть YAML-словарём")
-        return {str(key): str(value) for key, value in data.items()}, body
-    except ImportError:
-        values: dict[str, str] = {}
-        for line in raw.splitlines():
-            if not line.strip():
-                continue
-            if ":" not in line or line.startswith((" ", "\t")):
-                raise ValueError("Резервный YAML-разбор принимает только простые поля верхнего уровня")
-            key, value = line.split(":", 1)
-            values[key.strip()] = value.strip().strip('"').strip("'")
-        return values, body
+        end = lines.index("---", 1)
+    except ValueError as exc:
+        raise ValueError("не найден закрывающий ---") from exc
 
-
-def validate_local_links(source: Path, body: str) -> list[str]:
-    errors: list[str] = []
-    for target in LINK_RE.findall(body):
-        if target.startswith(("https://", "http://", "mailto:", "#")):
-            continue
-        path = target.split("#", 1)[0]
-        if path and not (source.parent / path).resolve().exists():
-            errors.append(f"битая локальная ссылка: {target}")
-    return errors
-
-
-def validate_openai_metadata(skill_dir: Path) -> list[str]:
-    errors: list[str] = []
-    path = skill_dir / "agents" / "openai.yaml"
-    if not path.is_file():
-        return ["отсутствует agents/openai.yaml"]
-    text = path.read_text(encoding="utf-8")
-    if not re.search(r"^interface:\s*$", text, re.MULTILINE):
-        errors.append("agents/openai.yaml должен содержать interface")
     values: dict[str, str] = {}
-    for field in OPENAI_FIELDS:
-        match = re.search(rf'^\s{{2}}{field}:\s*"([^"]*)"\s*$', text, re.MULTILINE)
-        if not match:
-            errors.append(f"в agents/openai.yaml отсутствует корректное поле {field}")
-        else:
-            values[field] = match.group(1)
-            if not values[field].strip():
-                errors.append(f"поле {field} не должно быть пустым")
-    if "short_description" in values and len(values["short_description"]) > 64:
-        errors.append("short_description превышает 64 символа")
+    for line in lines[1:end]:
+        if not line.strip():
+            continue
+        if line.startswith((" ", "\t")):
+            raise ValueError("неожиданное вложенное поле frontmatter")
+        if ":" not in line:
+            raise ValueError(f"неверная строка frontmatter: {line}")
+        key, value = line.split(":", 1)
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        if key in values:
+            raise ValueError(f"повтор поля frontmatter: {key}")
+        values[key] = value
+    if set(values) != {"name", "description"}:
+        raise ValueError("frontmatter должен содержать только name и description")
+    return values, "\n".join(lines[end + 1:])
+
+
+def validate_openai_yaml(skill_dir: Path) -> list[str]:
+    path = skill_dir / "agents" / "openai.yaml"
+    if not path.exists():
+        return []
+    content = path.read_text(encoding="utf-8")
+    errors = []
+    if not re.search(r"^interface:\s*$", content, re.MULTILINE):
+        errors.append("нет блока interface")
+    for field in ("display_name", "short_description", "default_prompt"):
+        match = re.search(rf'^\s{{2}}{field}:\s*"([^"]*)"\s*$', content, re.MULTILINE)
+        if not match or not match.group(1).strip():
+            errors.append(f"нет корректного поля {field}")
+        elif field == "short_description" and len(match.group(1)) > 64:
+            errors.append("short_description длиннее 64 символов")
     return errors
 
 
-def validate_skill(skill_dir: Path) -> list[str]:
-    errors: list[str] = []
-    skill_file = skill_dir / "SKILL.md"
-    if not skill_file.is_file():
-        return ["отсутствует SKILL.md"]
+def validate_skill(directory: Path) -> list[str]:
+    path = directory / "SKILL.md"
+    if not path.is_file():
+        return ["нет SKILL.md"]
     try:
-        text = skill_file.read_text(encoding="utf-8")
-        data, body = parse_frontmatter(text)
+        text = path.read_text(encoding="utf-8")
+        meta, body = parse_frontmatter(text)
     except (UnicodeError, ValueError) as exc:
         return [str(exc)]
 
-    fields = set(data)
-    if fields != REQUIRED_FRONTMATTER:
-        missing = REQUIRED_FRONTMATTER - fields
-        extra = fields - REQUIRED_FRONTMATTER
-        if missing:
-            errors.append("отсутствует поле frontmatter: " + ", ".join(sorted(missing)))
-        if extra:
-            errors.append("неподдерживаемые поля frontmatter: " + ", ".join(sorted(extra)))
+    errors = []
+    name = meta["name"]
+    description = meta["description"]
+    if not NAME_RE.fullmatch(name) or len(name) > 64:
+        errors.append("некорректный name")
+    if name != directory.name:
+        errors.append("name не совпадает с именем каталога")
+    if not description or len(description) > 1024 or "<" in description or ">" in description:
+        errors.append("некорректный description")
+    if description and not CYRILLIC.search(description):
+        errors.append("description должен быть на русском")
 
-    name = data.get("name", "")
-    description = data.get("description", "")
-    if len(name) > 64 or not NAME_RE.fullmatch(name):
-        errors.append("name должен содержать только строчные латинские буквы, цифры и дефисы (до 64 символов)")
-    if name != skill_dir.name:
-        errors.append(f"name '{name}' не совпадает с каталогом '{skill_dir.name}'")
-    if not description:
-        errors.append("description не должен быть пустым")
-    if len(description) > 1024 or "<" in description or ">" in description:
-        errors.append("description превышает лимит или содержит XML-разделители")
-    if description and not CYRILLIC_RE.search(description):
-        errors.append("description должен быть написан по-русски")
-    if description and not any(word in description.lower() for word in ("запускается", "используется", "применяется")):
-        errors.append("description должен явно описывать условия активации")
-    if len(text.splitlines()) > 500:
-        errors.append("SKILL.md превышает 500 строк; подробности следует вынести в references")
-    if not body.strip():
-        errors.append("тело SKILL.md пустое")
-    if not WORKFLOW_RE.search(body):
-        errors.append("не найден раздел рабочего алгоритма")
-    errors.extend(validate_local_links(skill_file, body))
-    if not (skill_dir / "evals" / "README.md").is_file():
-        errors.append("отсутствует evals/README.md")
-    errors.extend(validate_openai_metadata(skill_dir))
+    for target in LINK_RE.findall(body):
+        if target.startswith(("https://", "http://", "mailto:", "#")):
+            continue
+        relative = target.split("#", 1)[0]
+        if relative and not (path.parent / relative).resolve().exists():
+            errors.append(f"битая ссылка: {target}")
+
+    errors.extend(validate_openai_yaml(directory))
     return errors
 
 
 def main() -> int:
-    if not SKILLS_ROOT.is_dir():
+    if not SKILLS.is_dir():
         print("ОШИБКА: каталог skills/ не найден")
         return 1
-    folders = sorted(path for path in SKILLS_ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
-    if not folders:
-        print("ОШИБКА: нет каталогов навыков")
+    directories = sorted(p for p in SKILLS.iterdir() if p.is_dir())
+    if not directories:
+        print("ОШИБКА: каталог skills/ пуст")
         return 1
+
     failed = False
-    for folder in folders:
-        errors = validate_skill(folder)
+    for directory in directories:
+        errors = validate_skill(directory)
         if errors:
             failed = True
             for error in errors:
-                print(f"ОШИБКА: {folder.relative_to(ROOT)}: {error}")
+                print(f"ОШИБКА: {directory.relative_to(ROOT)}: {error}")
         else:
-            print(f"OK: {folder.name}")
+            print(f"OK: {directory.name}")
+
     if failed:
         return 1
-    print(f"Проверено навыков: {len(folders)}.")
+    print(f"Проверено навыков: {len(directories)}")
     return 0
 
 

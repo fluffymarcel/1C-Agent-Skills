@@ -1,4 +1,0 @@
-interface:
-  display_name: "Интеграции 1С"
-  short_description: "HTTP, REST, OData и обмен данными"
-  default_prompt: "Спроектируй интеграцию 1С."

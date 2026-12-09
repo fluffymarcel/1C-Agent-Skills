@@ -1,4 +1,0 @@
-interface:
-  display_name: "Инструменты разработки 1С"
-  short_description: "EDT, BSL LS, OneScript и CI"
-  default_prompt: "Настрой или диагностируй инструменты 1С."

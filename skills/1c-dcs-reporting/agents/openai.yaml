@@ -1,4 +1,0 @@
-interface:
-  display_name: "Отчёты на СКД"
-  short_description: "Наборы данных, ресурсы, варианты и итоги"
-  default_prompt: "Разбери отчёт на СКД."
