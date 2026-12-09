@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS_ROOT = ROOT / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQUIRED = {"name", "description"}
+WORKFLOW_HEADINGS = ("## Workflow", "## Decision workflow", "## Lesson protocol")
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -77,8 +78,8 @@ def validate_skill(skill_dir: Path) -> list[str]:
         errors.append(f"SKILL.md has {lines} lines; move details to references")
     if not body.strip():
         errors.append("skill body is empty")
-    if not any(x in body for x in ("## Workflow", "## Lesson protocol")):
-        errors.append("missing recognizable workflow section")
+    if not any(heading in body for heading in WORKFLOW_HEADINGS):
+        errors.append("missing recognizable workflow/decision/lesson section")
     errors.extend(check_relative_links(skill_file, body))
     refs = skill_dir / "references"
     if refs.exists() and not refs.is_dir():
@@ -87,6 +88,9 @@ def validate_skill(skill_dir: Path) -> list[str]:
 
 
 def main() -> int:
+    if not SKILLS_ROOT.is_dir():
+        print("ERROR: skills/ directory does not exist")
+        return 1
     dirs = sorted(p for p in SKILLS_ROOT.iterdir() if p.is_dir() and not p.name.startswith("."))
     if not dirs:
         print("ERROR: no skill directories found")
