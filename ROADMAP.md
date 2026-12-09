@@ -1,29 +1,32 @@
 # Roadmap
 
-This roadmap is intentionally incremental. A skill is not considered complete because its Markdown file exists; it must have a clear scope, a safe failure path, and evaluation scenarios.
+A skill is not complete because its Markdown file exists. It needs a clear scope, safe failure behavior, authoritative references, and evaluation scenarios.
 
 ## Phase 0 - Repository foundation
 
 - [x] Establish repository purpose and English technical documentation.
 - [x] Adopt the portable Agent Skills directory format.
-- [x] Add project-discovery, database-safety, and BSL-development starter skills.
-- [x] Add repository validation and initial safety scenarios.
+- [x] Add project-discovery, database-safety, and BSL-development skills.
+- [x] Add query-engineering, metadata-workflow, and validation-testing skills.
+- [x] Add repository validation and initial safety/engineering scenarios.
 - [ ] Select and add an open-source license.
 - [ ] Validate installation in current Claude Code and Codex releases.
 
 ## Phase 1 - Core engineering skills
 
-- [ ] 1C query-language engineering.
-- [ ] Metadata and configuration workflow.
+- [x] 1C query-language engineering.
+- [x] Metadata and configuration workflow.
 - [ ] Managed forms and command interfaces.
 - [ ] Data composition system (СКД / DCS).
 - [ ] Debugging and diagnostics.
+- [ ] Performance analysis and optimization.
+- [ ] Integrations and HTTP services.
 - [ ] Static analysis and code review.
 
 ## Phase 2 - Tooling
 
 - [ ] Document a tested Windows-first local toolchain.
-- [ ] Integrate BSL Language Server in a reproducible way.
+- [ ] Define and test BSL Language Server configuration for supported target versions.
 - [ ] Evaluate Vanessa Runner and other automation tools.
 - [ ] Define a versioned local project descriptor.
 - [ ] Design an install/update workflow for Codex and Claude Code.
