@@ -196,6 +196,50 @@ def check_markdown_links(path: Path, root: Path, errors: list[str]) -> None:
                 errors.append(f"{path}: broken local link: {target}")
 
 
+
+def check_readme_skill_catalogues(root: Path, skill_files: list[Path], errors: list[str]) -> None:
+    """Ensure every public README lists every skill exactly once."""
+    expected = {path.relative_to(root).as_posix() for path in skill_files}
+    root_resolved = root.resolve()
+
+    for readme_name in ("README.md", "README.uk.md", "README.en.md"):
+        readme = root / readme_name
+        if not readme.is_file():
+            errors.append(f"missing README catalogue: {readme_name}")
+            continue
+        try:
+            text = readme.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError) as exc:
+            errors.append(f"{readme}: cannot read UTF-8 file: {exc}")
+            continue
+
+        actual: set[str] = set()
+        duplicates: set[str] = set()
+        for line in visible_markdown_lines(text):
+            for target in extract_link_targets(line):
+                parsed = urlsplit(target)
+                if parsed.scheme or parsed.netloc or not parsed.path:
+                    continue
+                destination = (readme.parent / unquote(parsed.path)).resolve()
+                try:
+                    relative = destination.relative_to(root_resolved).as_posix()
+                except ValueError:
+                    continue
+                if relative.startswith("skills/") and relative.endswith("/SKILL.md"):
+                    if relative in actual:
+                        duplicates.add(relative)
+                    actual.add(relative)
+
+        missing = sorted(expected - actual)
+        stale = sorted(actual - expected)
+        if missing:
+            errors.append(f"{readme_name}: skills missing from catalogue: {', '.join(missing)}")
+        if stale:
+            errors.append(f"{readme_name}: stale skill links: {', '.join(stale)}")
+        if duplicates:
+            errors.append(f"{readme_name}: duplicate skill links: {', '.join(sorted(duplicates))}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -229,6 +273,8 @@ def main() -> int:
             continue
         skill_files.append(skill_file)
         check_skill(skill_file, errors)
+
+    check_readme_skill_catalogues(root, skill_files, errors)
 
     ignored_dirs = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
     markdown_files = []
