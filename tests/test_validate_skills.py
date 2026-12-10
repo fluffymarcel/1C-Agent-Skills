@@ -8,7 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from validate_skills import check_markdown_links, check_skill, extract_link_targets, visible_markdown_lines  # noqa: E402
+from validate_skills import (  # noqa: E402
+    check_markdown_links,
+    check_readme_skill_catalogues,
+    check_skill,
+    extract_link_targets,
+    visible_markdown_lines,
+)
 
 
 VALID_SKILL = """---
@@ -171,6 +177,40 @@ class MarkdownLinkTests(unittest.TestCase):
     def test_fenced_lines_are_removed_before_link_scan(self) -> None:
         lines = list(visible_markdown_lines("before\n~~~md\n[hidden](x.md)\n~~~\nafter"))
         self.assertEqual(lines, ["before", "after"])
+
+
+class ReadmeCatalogueTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.skill_file = self.root / "skills" / "sample-skill" / "SKILL.md"
+        self.skill_file.parent.mkdir(parents=True)
+        self.skill_file.write_text(VALID_SKILL, encoding="utf-8")
+        link = "[Sample](skills/sample-skill/SKILL.md)"
+        for name in ("README.md", "README.uk.md", "README.en.md"):
+            (self.root / name).write_text(f"# Skills\n\n{link}\n", encoding="utf-8")
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def test_all_three_readmes_list_every_skill(self) -> None:
+        errors: list[str] = []
+        check_readme_skill_catalogues(self.root, [self.skill_file], errors)
+        self.assertEqual(errors, [])
+
+    def test_missing_skill_from_one_readme_is_reported(self) -> None:
+        (self.root / "README.en.md").write_text("# Skills\n", encoding="utf-8")
+        errors: list[str] = []
+        check_readme_skill_catalogues(self.root, [self.skill_file], errors)
+        self.assertTrue(any("README.en.md: skills missing from catalogue" in item for item in errors))
+
+    def test_duplicate_skill_link_is_reported(self) -> None:
+        path = self.root / "README.uk.md"
+        link = "[Sample](skills/sample-skill/SKILL.md)"
+        path.write_text(f"# Skills\n\n{link}\n{link}\n", encoding="utf-8")
+        errors: list[str] = []
+        check_readme_skill_catalogues(self.root, [self.skill_file], errors)
+        self.assertTrue(any("README.uk.md: duplicate skill links" in item for item in errors))
 
 
 if __name__ == "__main__":
