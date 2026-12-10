@@ -20,6 +20,8 @@ on:
       - "docs/**"
       - "tutorials/**"
       - "tests/**"
+      - ".gitignore"
+      - "requirements-dev.txt"
       - "README*.md"
       - "AGENTS.md"
       - "CONTRIBUTING.md"
