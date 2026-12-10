@@ -14,8 +14,8 @@
 
 | Проект | Роль | Когда изучать |
 |---|---|---|
-| [EDT-MCP](https://github.com/DitriXNew/EDT-MCP) | MCP-плагин для открытого проекта 1C:EDT | Когда основной рабочий процесс проходит в EDT и агенту нужен контекст IDE. Текущий upstream README требует EDT 2026.2.2; поддержка более ранних версий не гарантируется. |
-| [Unica](https://github.com/IngvarConsulting/unica) | Плагин для Codex/Claude Code со Skills и единым runtime | Когда нужен интегрированный рабочий цикл создания и проверки объектов. README заявляет платформы 8.5.4.x, 8.5.1.x и 8.3.27.x. |
+| [EDT-MCP](https://github.com/DitriXNew/EDT-MCP) | MCP-плагин для открытого проекта 1C:EDT | На 10.12.2026 upstream README требует EDT 2026.2.2; релиз плагина v2.27.2 опубликован 05.12. Поддержка более ранних EDT не гарантируется. |
+| [Unica](https://github.com/IngvarConsulting/unica) | Плагин для Codex/Claude Code со Skills и единым runtime | Когда нужен интегрированный рабочий цикл создания и проверки объектов. README заявляет платформы 8.5.4.x, 8.5.1.x и 8.3.27.x. На 10.12.2026 последний стабильный тег - v0.17.0; v0.18.0-alpha.19 является prerelease. |
 | [1C: Platform Tools](https://marketplace.visualstudio.com/items?itemName=yellow-hammer.1c-platform-tools) | Средства разработки в VS Code | Когда исходники и сборка организованы через VS Code. Это community-проект, а не продукт фирмы 1С. |
 | [1C: Platform Tools MCP](https://github.com/yellow-hammer/mcp-1c-platform-tools) | MCP-обёртка инструментов Platform Tools | Когда нужно отдавать команды редактора агенту. Проверяйте требования companion plugin отдельно. |
 | [CodePilot1C](https://github.com/ondysss/codepilot1c-edt) | AI-ассистент внутри EDT | Когда агентный интерфейс нужен прямо в IDE. |
@@ -24,9 +24,9 @@
 
 | Проект | Модель подключения | Важное ограничение |
 |---|---|---|
-| [mcp-1c](https://github.com/feenlace/mcp-1c) | Локальный Go-сервер; HTTP-сервис 1С, внешняя обработка или XML-выгрузка | README заявляет 8.3+, но точную сборку и выбранный способ подключения нужно проверять на тестовой базе. |
+| [mcp-1c](https://github.com/feenlace/mcp-1c) | Локальный Go-сервер; HTTP-сервис 1С, внешняя обработка или XML-выгрузка | README заявляет 8.3+; последний релиз v1.25.1 опубликован 05.12.2026. Точную сборку и выбранный способ подключения проверяй на тестовой базе. |
 | [1c_mcp](https://github.com/vladimir-kharin/1c_mcp) | MCP-фреймворк внутри самой базы через расширение | Инструменты и бизнес-операции определяются внедрением. |
-| [1c-mcp-toolkit](https://github.com/ROCTUP/1c-mcp-toolkit) | Внешняя обработка и локальный HTTP-интерфейс | README заявляет 8.2.13+ / 8.3.25; не считайте это подтверждением работы на 8.5.4 без отдельной проверки. |
+| [1c-mcp-toolkit](https://github.com/ROCTUP/1c-mcp-toolkit) | Внешняя обработка и локальный HTTP-интерфейс | README заявляет 8.2.13+ / 8.3.25; последний релиз v1.10.0 опубликован 01.11.2026. Это не подтверждает работу на 8.5.4 без отдельной проверки. |
 | [aprovodka](https://github.com/theYahia/aprovodka) | MCP поверх опубликованного OData | Требует корректно опубликованного OData и ограниченных прав. |
 
 Живой доступ не обязателен для анализа исходников. Начинайте с выгрузки, если задача не требует чтения/изменения данных.
@@ -46,9 +46,9 @@
 
 ## Справка платформы и анализ BSL
 
-- [BSL Language Server](https://github.com/1c-syntax/bsl-language-server) — LSP, статический анализ, навигация, форматирование и диагностика.
+- [BSL Language Server](https://github.com/1c-syntax/bsl-language-server) — LSP, статический анализ, навигация, форматирование и диагностика. На 10.12.2026 последний стабильный релиз — 1.0.7; 1.1.0-rc.11 опубликован 08.12 как prerelease. Не используй RC как стабильную версию по умолчанию. На 10.12.2026 последний стабильный релиз — 1.0.7, а 1.1.0-rc.11 (08.12) остаётся prerelease; не подменяй им стабильную версию автоматически.
 - [Документация BSL Language Server](https://1c-syntax.github.io/bsl-language-server/) — запуск, настройки и справка.
-- [BSL Language Server: MCP mode](https://1c-syntax.github.io/bsl-language-server/features/McpMode/) — документация описывает отдельную команду mcp и транспорты stdio, sse и streamable; сам MCP-режим помечен экспериментальным.
+- [BSL Language Server: MCP mode](https://1c-syntax.github.io/bsl-language-server/features/McpMode/) — документация описывает отдельную команду mcp и транспорты stdio, sse и streamable; сам MCP-режим помечен экспериментальным. Не считай наличие этого режима доказательством runtime-проверки конкретной ИБ.
 - [mcp-bsl-platform-context](https://github.com/alkoleft/mcp-bsl-platform-context) — справочный контекст типов и API платформы.
 - [onec-help-mcp](https://github.com/rzateev/onec-help-mcp) — поиск по справочным материалам.
 - [BSL Analyzer](https://github.com/itrous/bsl-analyzer) — альтернативный анализатор BSL; проверяйте зрелость и совместимость в upstream перед использованием в CI.
@@ -58,7 +58,7 @@
 | Проект | Назначение |
 |---|---|
 | [YAxUnit](https://github.com/1c-syntax/yaxunit) | Unit-тестирование на платформе 1С |
-| [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation) | BDD и пользовательские сценарии. Релиз 1.2.043.45 от 06.10.2026 содержит изменения MCP. |
+| [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation) | BDD и пользовательские сценарии. Последний релиз на 10.12.2026 — 1.2.043.54 от 06.12; в нём есть изменения MCP, TestClient и автотестов. |
 | [mcp-onec-test-runner](https://github.com/alkoleft/mcp-onec-test-runner) | Сборка и YAxUnit через MCP; README заявляет платформу 8.3.10+, EDT 2025.1+ для EDT-формата и JDK 17+ |
 | [v8-runner](https://github.com/alkoleft/v8-runner-rust) | Управляемый цикл сборки, подготовки ИБ и тестирования |
 | [1C Testpilot](https://github.com/ROCTUP/1c-testpilot) | Управление тестовым клиентом 1С |

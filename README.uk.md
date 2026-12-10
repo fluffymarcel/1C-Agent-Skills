@@ -32,6 +32,7 @@
 - [Створення й підтримка Skills](docs/skill-authoring.md)
 - [Аудит репозиторію](docs/audit-2026-12.md)
 - [Практичні туторіали](tutorials/README.md)
+- [Ручні eval-сценарії для перевірки Skills](evals/README.md)
 
 ## Використання
 
