@@ -1,76 +1,91 @@
 #!/usr/bin/env python3
-"""Validate Agent Skills metadata and repository-local Markdown links.
-
-This is a repository/documentation check. It does not execute BSL, invoke
-1C:Enterprise, validate external URLs, or prove runtime correctness.
-"""
+"""Validate Agent Skills frontmatter, standalone skill links, README catalogues and Markdown links."""
 
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+import yaml
+
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-FRONTMATTER_KEY = re.compile(r"^([A-Za-z0-9_-]+):(?:\s*(.*))?$")
+FRONTMATTER_FENCE = re.compile(r"^---\s*$")
 FENCE_OPEN = re.compile(r"^\s{0,3}(\x60{3,}|~{3,})")
 LINK_START = re.compile(r"!?\[[^\]]*\]\(")
 INLINE_CODE = re.compile(r"(\x60+)(.+?)\1")
+ALLOWED_FRONTMATTER_FIELDS = {
+    "name",
+    "description",
+    "license",
+    "compatibility",
+    "metadata",
+    "allowed-tools",
+}
+README_CATALOGUES = ("README.md", "README.uk.md", "README.en.md")
 
 
-def parse_scalar(raw: str, *, path: Path, key: str, errors: list[str]) -> str:
-    """Parse the simple scalar forms used for required frontmatter fields."""
-    value = raw.strip()
-    if not value:
-        return ""
+class UniqueKeyLoader(yaml.SafeLoader):
+    """Safe YAML loader that rejects duplicate keys at every mapping depth."""
 
-    if value.startswith('"'):
+
+def construct_unique_mapping(loader: UniqueKeyLoader, node: yaml.MappingNode, deep: bool = False):
+    mapping = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
         try:
-            parsed = json.loads(value)
-        except json.JSONDecodeError:
-            errors.append(f"{path}: malformed double-quoted YAML scalar for '{key}'")
-            return ""
-        if not isinstance(parsed, str):
-            errors.append(f"{path}: '{key}' must be a string")
-            return ""
-        return parsed
+            duplicate = key in mapping
+        except TypeError as exc:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                "found an unhashable mapping key",
+                key_node.start_mark,
+            ) from exc
+        if duplicate:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                f"duplicate key {key!r}",
+                key_node.start_mark,
+            )
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
 
-    if value.startswith("'"):
-        if len(value) < 2 or not value.endswith("'"):
-            errors.append(f"{path}: malformed single-quoted YAML scalar for '{key}'")
-            return ""
-        return value[1:-1].replace("''", "'")
 
-    return re.split(r"\s+#", value, maxsplit=1)[0].rstrip()
+UniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    construct_unique_mapping,
+)
 
 
-def parse_frontmatter(text: str, path: Path, errors: list[str]) -> tuple[dict[str, str], str]:
+def parse_frontmatter(text: str, path: Path, errors: list[str]) -> tuple[dict, str]:
+    """Parse YAML frontmatter using SafeLoader and reject malformed delimiters."""
     lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
+    if not lines or not FRONTMATTER_FENCE.fullmatch(lines[0]):
         errors.append(f"{path}: missing YAML frontmatter opening delimiter")
         return {}, ""
 
-    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    end = next(
+        (index for index in range(1, len(lines)) if FRONTMATTER_FENCE.fullmatch(lines[index])),
+        None,
+    )
     if end is None:
         errors.append(f"{path}: missing YAML frontmatter closing delimiter")
         return {}, ""
 
-    metadata: dict[str, str] = {}
-    for line in lines[1:end]:
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        match = FRONTMATTER_KEY.match(line)
-        if not match:
-            continue
+    raw_frontmatter = "\n".join(lines[1:end])
+    try:
+        metadata = yaml.load(raw_frontmatter, Loader=UniqueKeyLoader)
+    except yaml.YAMLError as exc:
+        errors.append(f"{path}: invalid YAML frontmatter: {exc}")
+        return {}, "\n".join(lines[end + 1 :]).strip()
 
-        key, raw_value = match.group(1), match.group(2) or ""
-        if key in metadata:
-            errors.append(f"{path}: duplicate frontmatter key '{key}'")
-            continue
-        metadata[key] = parse_scalar(raw_value, path=path, key=key, errors=errors)
+    if not isinstance(metadata, dict):
+        errors.append(f"{path}: YAML frontmatter must be a mapping")
+        return {}, "\n".join(lines[end + 1 :]).strip()
 
     return metadata, "\n".join(lines[end + 1 :]).strip()
 
@@ -87,22 +102,53 @@ def check_skill(path: Path, errors: list[str]) -> None:
         errors.append(f"{path}: {len(lines)} lines; keep SKILL.md at or below 500 lines")
 
     metadata, body = parse_frontmatter(text, path, errors)
-    name = metadata.get("name", "")
-    description = metadata.get("description", "")
+    unknown_fields = sorted(
+        str(key) for key in metadata if key not in ALLOWED_FRONTMATTER_FIELDS
+    )
+    if unknown_fields:
+        errors.append(
+            f"{path}: unsupported frontmatter fields: {', '.join(unknown_fields)}"
+        )
+
+    name = metadata.get("name")
+    description = metadata.get("description")
     expected = path.parent.name
 
-    if not name:
-        errors.append(f"{path}: frontmatter must define a non-empty name")
+    if not isinstance(name, str) or not name.strip():
+        errors.append(f"{path}: frontmatter must define a non-empty string name")
     else:
+        name = name.strip()
         if name != expected:
             errors.append(f"{path}: name '{name}' does not match directory '{expected}'")
         if not SKILL_NAME.fullmatch(name) or len(name) > 64:
             errors.append(f"{path}: invalid skill name '{name}'")
 
-    if not description:
-        errors.append(f"{path}: frontmatter must define a non-empty description")
+    if not isinstance(description, str) or not description.strip():
+        errors.append(f"{path}: frontmatter must define a non-empty string description")
     elif len(description) > 1024:
         errors.append(f"{path}: description exceeds 1024 characters")
+
+    if "license" in metadata and not isinstance(metadata["license"], str):
+        errors.append(f"{path}: 'license' must be a string")
+
+    if "compatibility" in metadata:
+        compatibility = metadata["compatibility"]
+        if not isinstance(compatibility, str):
+            errors.append(f"{path}: 'compatibility' must be a string")
+        elif not compatibility.strip():
+            errors.append(f"{path}: 'compatibility' must not be empty")
+        elif len(compatibility) > 500:
+            errors.append(f"{path}: compatibility exceeds 500 characters")
+
+    if "allowed-tools" in metadata and not isinstance(metadata["allowed-tools"], str):
+        errors.append(f"{path}: 'allowed-tools' must be a string")
+
+    if "metadata" in metadata:
+        custom = metadata["metadata"]
+        if not isinstance(custom, dict):
+            errors.append(f"{path}: 'metadata' must be a mapping of string keys to string values")
+        elif any(not isinstance(key, str) or not isinstance(value, str) for key, value in custom.items()):
+            errors.append(f"{path}: 'metadata' must contain only string keys and string values")
 
     if not body:
         errors.append(f"{path}: Markdown instructions after frontmatter are empty")
@@ -179,6 +225,10 @@ def check_markdown_links(path: Path, root: Path, errors: list[str]) -> None:
         errors.append(f"{path}: cannot read Markdown file: {exc}")
         return
 
+    parts = path.relative_to(root).parts
+    is_skill_file = len(parts) >= 3 and parts[0] == "skills"
+    skill_root = (root / parts[0] / parts[1]).resolve() if is_skill_file else None
+
     for line in visible_markdown_lines(text):
         for target in extract_link_targets(line):
             parsed = urlsplit(target)
@@ -192,9 +242,17 @@ def check_markdown_links(path: Path, root: Path, errors: list[str]) -> None:
                 errors.append(f"{path}: local link escapes repository: {target}")
                 continue
 
+            if is_skill_file and skill_root is not None:
+                try:
+                    destination.relative_to(skill_root)
+                except ValueError:
+                    errors.append(
+                        f"{path}: standalone Skill links must stay inside {skill_root.relative_to(root.resolve())}: {target}"
+                    )
+                    continue
+
             if not destination.exists():
                 errors.append(f"{path}: broken local link: {target}")
-
 
 
 def check_readme_skill_catalogues(root: Path, skill_files: list[Path], errors: list[str]) -> None:
@@ -202,7 +260,7 @@ def check_readme_skill_catalogues(root: Path, skill_files: list[Path], errors: l
     expected = {path.relative_to(root).as_posix() for path in skill_files}
     root_resolved = root.resolve()
 
-    for readme_name in ("README.md", "README.uk.md", "README.en.md"):
+    for readme_name in README_CATALOGUES:
         readme = root / readme_name
         if not readme.is_file():
             errors.append(f"missing README catalogue: {readme_name}")
@@ -293,7 +351,7 @@ def main() -> int:
 
     print(
         f"Validated {len(skill_files)} skills and {len(markdown_files)} Markdown files. "
-        "Required frontmatter and repository-local links are valid."
+        "YAML frontmatter, standalone Skill links, README catalogues and local links are valid."
     )
     print("External URL availability and 1C runtime behavior are not checked.")
     return 0
