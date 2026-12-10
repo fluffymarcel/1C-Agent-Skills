@@ -91,7 +91,7 @@ class SkillMetadataTests(unittest.TestCase):
     def test_unknown_frontmatter_field_is_rejected(self) -> None:
         content = VALID_SKILL.replace(
             "description:",
-            "owner: unknown\n description:",
+            "owner: unknown\ndescription:",
         )
         errors = self.validate(content)
         self.assertTrue(any("unsupported frontmatter fields: owner" in item for item in errors))
