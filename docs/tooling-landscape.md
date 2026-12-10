@@ -1,6 +1,8 @@
 # Экосистема инструментов для ИИ-разработки 1С
 
-Список собран по публичным репозиториям, документации проектов и каталогу Untru/1c-mcp. Он служит картой для выбора и изучения, а не рейтингом. Состояние, лицензии, версии платформы и интерфейсы меняются: проверяйте upstream README, Releases, Issues и LICENSE перед установкой или коммерческим использованием.
+Список собран по публичным репозиториям, документации проектов и каталогу Untru/1c-mcp. Он служит картой для выбора, а не рейтингом. Состояние, лицензии, версии платформы и интерфейсы меняются: проверяйте upstream README, Releases, Issues и LICENSE перед установкой или коммерческим использованием.
+
+Для версионных ограничений используйте отдельную [матрицу платформы и инструментов](compatibility-matrix.md). В ней различаются официальные требования, заявления авторов проектов и фактически выполненные тесты.
 
 ## Каталог, с которого удобно начать
 
@@ -12,20 +14,20 @@
 
 | Проект | Роль | Когда изучать |
 |---|---|---|
-| [EDT-MCP](https://github.com/DitriXNew/EDT-MCP) | MCP-плагин для открытого проекта 1C:EDT | Когда основной рабочий процесс проходит в EDT и агенту нужен контекст IDE |
-| [Unica](https://github.com/IngvarConsulting/unica) | Плагин для Codex/Claude Code со Skills и единым runtime | Когда нужен интегрированный рабочий цикл создания и проверки объектов |
-| [1C: Platform Tools](https://marketplace.visualstudio.com/items?itemName=yellow-hammer.1c-platform-tools) | Средства разработки в VS Code | Когда исходники и сборка организованы через VS Code |
-| [1C: Platform Tools MCP](https://github.com/yellow-hammer/mcp-1c-platform-tools) | MCP-обёртка инструментов Platform Tools | Когда нужно отдавать команды редактора агенту |
-| [CodePilot1C](https://github.com/ondysss/codepilot1c-edt) | AI-ассистент внутри EDT | Когда агентный интерфейс нужен прямо в IDE |
+| [EDT-MCP](https://github.com/DitriXNew/EDT-MCP) | MCP-плагин для открытого проекта 1C:EDT | Когда основной рабочий процесс проходит в EDT и агенту нужен контекст IDE. Текущий upstream README требует EDT 2026.2.2; поддержка более ранних версий не гарантируется. |
+| [Unica](https://github.com/IngvarConsulting/unica) | Плагин для Codex/Claude Code со Skills и единым runtime | Когда нужен интегрированный рабочий цикл создания и проверки объектов. README заявляет платформы 8.5.4.x, 8.5.1.x и 8.3.27.x. |
+| [1C: Platform Tools](https://marketplace.visualstudio.com/items?itemName=yellow-hammer.1c-platform-tools) | Средства разработки в VS Code | Когда исходники и сборка организованы через VS Code. Это community-проект, а не продукт фирмы 1С. |
+| [1C: Platform Tools MCP](https://github.com/yellow-hammer/mcp-1c-platform-tools) | MCP-обёртка инструментов Platform Tools | Когда нужно отдавать команды редактора агенту. Проверяйте требования companion plugin отдельно. |
+| [CodePilot1C](https://github.com/ondysss/codepilot1c-edt) | AI-ассистент внутри EDT | Когда агентный интерфейс нужен прямо в IDE. |
 
 ## Доступ к живой базе
 
 | Проект | Модель подключения | Важное ограничение |
 |---|---|---|
-| [mcp-1c](https://github.com/feenlace/mcp-1c) | Локальный Go-сервер; HTTP-сервис 1С или выгрузка проекта | Изучите способ публикации и права расширения для выбранного режима |
-| [1c_mcp](https://github.com/vladimir-kharin/1c_mcp) | MCP-фреймворк внутри самой базы через расширение | Инструменты и бизнес-операции определяются внедрением |
-| [1c-mcp-toolkit](https://github.com/ROCTUP/1c-mcp-toolkit) | Внешняя обработка и локальный HTTP-интерфейс | Проверьте права, анонимизацию, сетевой bind и поддержку версии |
-| [aprovodka](https://github.com/theYahia/aprovodka) | MCP поверх опубликованного OData | Требует корректно опубликованного OData и ограниченных прав |
+| [mcp-1c](https://github.com/feenlace/mcp-1c) | Локальный Go-сервер; HTTP-сервис 1С, внешняя обработка или XML-выгрузка | README заявляет 8.3+, но точную сборку и выбранный способ подключения нужно проверять на тестовой базе. |
+| [1c_mcp](https://github.com/vladimir-kharin/1c_mcp) | MCP-фреймворк внутри самой базы через расширение | Инструменты и бизнес-операции определяются внедрением. |
+| [1c-mcp-toolkit](https://github.com/ROCTUP/1c-mcp-toolkit) | Внешняя обработка и локальный HTTP-интерфейс | README заявляет 8.2.13+ / 8.3.25; не считайте это подтверждением работы на 8.5.4 без отдельной проверки. |
+| [aprovodka](https://github.com/theYahia/aprovodka) | MCP поверх опубликованного OData | Требует корректно опубликованного OData и ограниченных прав. |
 
 Живой доступ не обязателен для анализа исходников. Начинайте с выгрузки, если задача не требует чтения/изменения данных.
 
@@ -46,17 +48,18 @@
 
 - [BSL Language Server](https://github.com/1c-syntax/bsl-language-server) — LSP, статический анализ, навигация, форматирование и диагностика.
 - [Документация BSL Language Server](https://1c-syntax.github.io/bsl-language-server/) — запуск, настройки и справка.
-- [BSL Language Server: MCP mode](https://1c-syntax.github.io/bsl-language-server/features/McpMode/) — отдельный MCP-режим; документация помечает его экспериментальным.
+- [BSL Language Server: MCP mode](https://1c-syntax.github.io/bsl-language-server/features/McpMode/) — документация описывает отдельную команду mcp и транспорты stdio, sse и streamable; сам MCP-режим помечен экспериментальным.
 - [mcp-bsl-platform-context](https://github.com/alkoleft/mcp-bsl-platform-context) — справочный контекст типов и API платформы.
 - [onec-help-mcp](https://github.com/rzateev/onec-help-mcp) — поиск по справочным материалам.
+- [BSL Analyzer](https://github.com/itrous/bsl-analyzer) — альтернативный анализатор BSL; проверяйте зрелость и совместимость в upstream перед использованием в CI.
 
 ## Тестирование и управляемый runtime
 
 | Проект | Назначение |
 |---|---|
 | [YAxUnit](https://github.com/1c-syntax/yaxunit) | Unit-тестирование на платформе 1С |
-| [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation) | BDD и пользовательские сценарии |
-| [mcp-onec-test-runner](https://github.com/alkoleft/mcp-onec-test-runner) | Запуск тестов и сборки через MCP |
+| [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation) | BDD и пользовательские сценарии. Релиз 1.2.043.45 от 06.10.2026 содержит изменения MCP. |
+| [mcp-onec-test-runner](https://github.com/alkoleft/mcp-onec-test-runner) | Сборка и YAxUnit через MCP; README заявляет платформу 8.3.10+, EDT 2025.1+ для EDT-формата и JDK 17+ |
 | [v8-runner](https://github.com/alkoleft/v8-runner-rust) | Управляемый цикл сборки, подготовки ИБ и тестирования |
 | [1C Testpilot](https://github.com/ROCTUP/1c-testpilot) | Управление тестовым клиентом 1С |
 | [PRISM](https://github.com/genlab-1c/prism) | Бенчмарк качества моделей на задачах 1С |

@@ -6,6 +6,7 @@ on:
       - "skills/**"
       - "docs/**"
       - "tutorials/**"
+      - "tests/**"
       - "README*.md"
       - "AGENTS.md"
       - "CONTRIBUTING.md"
@@ -16,6 +17,7 @@ on:
       - "skills/**"
       - "docs/**"
       - "tutorials/**"
+      - "tests/**"
       - "README*.md"
       - "AGENTS.md"
       - "CONTRIBUTING.md"
@@ -28,14 +30,21 @@ permissions:
 
 jobs:
   validate:
-    name: Validate skills and local links
-    runs-on: ubuntu-latest
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
-      - name: Validate repository
+          python-version: ${{ matrix.python }}
+      - name: Run validator unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Validate all skills and local links
         run: python scripts/validate_skills.py

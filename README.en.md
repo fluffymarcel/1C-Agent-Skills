@@ -25,6 +25,7 @@ The repository separates 1C domain knowledge from the tools an agent may use. A 
 - [Documentation index](docs/README.md)
 - [AI agent workflow](docs/agent-workflow.md)
 - [Tooling, MCP servers, and analyzers](docs/tooling-landscape.md)
+- [Platform and tool compatibility matrix](docs/compatibility-matrix.md)
 - [Research, tutorials, and primary sources](docs/research-library.md)
 - [Validation and testing](docs/validation-and-testing.md)
 - [Security boundaries](docs/security-boundaries.md)

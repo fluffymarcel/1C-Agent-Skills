@@ -25,6 +25,7 @@
 - [Навігація документацією](docs/README.md)
 - [Робочий цикл AI-агента](docs/agent-workflow.md)
 - [Інструменти, MCP та аналізатори](docs/tooling-landscape.md)
+- [Матриця сумісності платформ і інструментів](docs/compatibility-matrix.md)
 - [Дослідження, туторіали та першоджерела](docs/research-library.md)
 - [Перевірка якості й тестування](docs/validation-and-testing.md)
 - [Безпека та межі повноважень](docs/security-boundaries.md)

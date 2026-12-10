@@ -25,6 +25,7 @@
 - [Путеводитель по документации](docs/README.md)
 - [Рабочий цикл ИИ-агента](docs/agent-workflow.md)
 - [Карта инструментов, MCP и анализаторов](docs/tooling-landscape.md)
+- [Матрица версий платформы и инструментов](docs/compatibility-matrix.md)
 - [Исследования, туториалы и первоисточники](docs/research-library.md)
 - [Проверка качества и тестирование](docs/validation-and-testing.md)
 - [Безопасность и границы полномочий](docs/security-boundaries.md)
