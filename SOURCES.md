@@ -19,7 +19,7 @@ Research inputs and optional tools. This repository does not bundle MCP servers 
 ## Skills and kits
 - [msrv-tech/skills](https://github.com/msrv-tech/skills) - skills, references, scripts, evals.
 - [comol/ai_rules_1c](https://github.com/comol/ai_rules_1c) - modes, quality, orchestration.
-- [Nikolay-Shirokov/cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills) - executable EPF/ERF/forms/metadata actions.
+- [Nikolay-Shirokov/cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills) - executable EPF/ERF/forms/metadata.
 - [Desko77/claude-code-skills-1c](https://github.com/Desko77/claude-code-skills-1c) - structural XML operations and validators.
 - [IElagin/agent-1c-kit](https://github.com/IElagin/agent-1c-kit) - environment audit and safe Windows workflow.
 - [Microsoft Postgres Skills](https://github.com/microsoft/postgres-skills) - skills and database permission patterns.
