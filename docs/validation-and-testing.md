@@ -82,10 +82,10 @@
 
 Эти команды проверяют сам репозиторий инструкций, а не прикладную конфигурацию 1С:
 
-\`\`\`bash
+```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 python scripts/validate_skills.py
-\`\`\`
+```
 
 Unit-тесты покрывают обработку frontmatter, пустое тело Skill, ограничения имён и длины, Markdown-ссылки, code fences, inline code, относительные пути и соответствие трёх README фактическому каталогу Skills. Валидатор затем проверяет все Skill-файлы и локальные ссылки репозитория.
 
