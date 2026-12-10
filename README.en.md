@@ -32,6 +32,7 @@ The repository separates 1C domain knowledge from the tools an agent may use. A 
 - [Skill authoring and maintenance](docs/skill-authoring.md)
 - [Repository audit](docs/audit-2026-12.md)
 - [Hands-on tutorials](tutorials/README.md)
+- [Manual evaluation scenarios for Skills](evals/README.md)
 
 ## Usage
 
