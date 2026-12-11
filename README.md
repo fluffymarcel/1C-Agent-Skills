@@ -23,6 +23,7 @@
 ### Документация проекта
 
 - [Путеводитель по документации](docs/README.md)
+- [Установка отдельных Skills в Codex и Claude Code](docs/installation.md)
 - [Рабочий цикл ИИ-агента](docs/agent-workflow.md)
 - [Карта инструментов, MCP и анализаторов](docs/tooling-landscape.md)
 - [Матрица версий платформы и инструментов](docs/compatibility-matrix.md)
