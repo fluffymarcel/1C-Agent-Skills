@@ -23,6 +23,7 @@ The repository separates 1C domain knowledge from the tools an agent may use. A 
 ### Project documentation
 
 - [Documentation index](docs/README.md)
+- [Install individual Skills in Codex and Claude Code](docs/installation.md)
 - [AI agent workflow](docs/agent-workflow.md)
 - [Tooling, MCP servers, and analyzers](docs/tooling-landscape.md)
 - [Platform and tool compatibility matrix](docs/compatibility-matrix.md)
